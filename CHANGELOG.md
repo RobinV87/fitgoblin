@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added a private Android update installer in Profile with APK and build ZIP support.
 
 - Added offline water tracking with quick adds, custom amounts, and daily totals.
 - Added cycling, weight lifting, and walking logs with duration, notes, editing, and deletion.

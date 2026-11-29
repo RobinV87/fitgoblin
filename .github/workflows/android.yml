@@ -2,7 +2,14 @@ name: Android debug build
 
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      require_stable_signing:
+        description: Require the private update signing key
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -17,11 +24,34 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Configure update signing
+        id: signing
+        env:
+          UPDATE_KEY: ${{ secrets.FITGOBLIN_ANDROID_KEYSTORE_BASE64 }}
+          REQUIRE_KEY: ${{ inputs.require_stable_signing }}
+        run: |
+          if [[ -z "$UPDATE_KEY" ]]; then
+            if [[ "$REQUIRE_KEY" == "true" ]]; then
+              echo "::error::Configure FITGOBLIN_ANDROID_KEYSTORE_BASE64 to build an installable update."
+              exit 1
+            fi
+            echo "artifact=FitGoblin-debug" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          key_path="$RUNNER_TEMP/fitgoblin-update.keystore"
+          umask 077
+          printf '%s' "$UPDATE_KEY" | base64 --decode > "$key_path"
+          test -s "$key_path"
+          echo "FITGOBLIN_UPDATE_KEYSTORE=$key_path" >> "$GITHUB_ENV"
+          echo "artifact=FitGoblin-update" >> "$GITHUB_OUTPUT"
       - name: Build and run unit tests
-        run: ./gradlew :app:assembleDebug :app:testDebugUnitTest
+        run: ./gradlew "-PfitGoblinBuildNumber=$((GITHUB_RUN_NUMBER + 3))" :app:assembleDebug :app:testDebugUnitTest
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: FitGoblin-debug
+          name: ${{ steps.signing.outputs.artifact }}
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Remove the runner’s signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/fitgoblin-update.keystore"

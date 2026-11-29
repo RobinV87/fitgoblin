@@ -37,3 +37,11 @@ Personal health data stays local by default. Optional integrations must be expli
 
 ## License
 Not yet selected by the repository owner. No open-source license is implied.
+
+## Private Android updates
+
+Open **Profile → App updates → Open private builds**, sign in to GitHub in your browser, and download the newest **FitGoblin-update** artifact. Return to FitGoblin and select the ZIP or its APK. Android may ask you to allow installs from FitGoblin, then asks you to confirm the update.
+
+The repository owner can enable repeatable signing by setting the private GitHub Actions secret `FITGOBLIN_ANDROID_KEYSTORE_BASE64` to a base64-encoded copy of a dedicated Android debug keystore. It must use the standard debug alias `androiddebugkey` and store/key password `android`. Keep a private backup of that keystore and use it for all future updates. For local builds, set `FITGOBLIN_UPDATE_KEYSTORE` to the path of the same keystore. CI assigns increasing build numbers from the workflow run number.
+
+GitHub build artifacts are private and require an authenticated browser session. An artifact named **FitGoblin-debug** uses the ephemeral runner key. Android only installs an update over a build signed with the same certificate. If your existing preview uses a different certificate, keep it installed while arranging to save or transfer its local records.

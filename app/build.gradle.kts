@@ -5,6 +5,9 @@ plugins {
     id("com.google.devtools.ksp")
     id("androidx.room")
 }
+val buildNumber = providers.gradleProperty("fitGoblinBuildNumber").map(String::toInt).orElse(3)
+val updateKey = providers.environmentVariable("FITGOBLIN_UPDATE_KEYSTORE")
+
 android {
     namespace = "com.fitgoblin"
     compileSdk = 35
@@ -13,9 +16,12 @@ android {
         applicationId = "com.fitgoblin"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = buildNumber.get()
+        versionName = "0.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    updateKey.orNull?.let { path ->
+        signingConfigs.getByName("debug").storeFile = file(path)
     }
     buildFeatures { compose = true }
     sourceSets.getByName("androidTest").assets.srcDir("$projectDir/schemas")

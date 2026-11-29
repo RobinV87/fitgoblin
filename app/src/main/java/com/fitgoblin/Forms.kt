@@ -91,6 +91,7 @@ internal fun ProfileForm(
                     Text(if (onboarding) "Start adventure" else "Save settings")
                 }
             }
+            if (!onboarding) AppUpdatePanel()
         }
     }
 }
