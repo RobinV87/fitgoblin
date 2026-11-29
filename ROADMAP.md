@@ -1,20 +1,20 @@
 # FitGoblin Roadmap
 
-All feature milestones are pending. Documentation setup is separate from application implementation. Work in order; do not mark unchecked items complete without verification.
+Milestones are implemented in order. Check off work after verification.
 
 ## Milestone 1 — Core foundation (next)
-- [ ] Inspect repository and visual reference or report it missing.
-- [ ] Android Kotlin/Compose project and Gradle wrapper.
-- [ ] Custom theme, reusable design components and five-tab navigation.
-- [ ] Room persistence and initial schema.
-- [ ] Onboarding, dashboard and settings foundation.
-- [ ] Weight logging/edit/delete and trend chart.
-- [ ] Persistence and calculation tests; build and record results.
+- [x] Inspect repository and visual reference. Used the image supplied with the build request.
+- [x] Android Kotlin/Compose project and Gradle wrapper.
+- [x] Custom theme, reusable design components and five-tab navigation.
+- [x] Room persistence and initial schema.
+- [x] Onboarding, dashboard and settings foundation.
+- [x] Weight logging/edit/delete and trend chart.
+- [x] Persistence and calculation tests; build and record results.
 
 ## Milestone 2 — Daily health tracking
 - [ ] Food diary, custom products, nutrition totals and saved meals.
-- [ ] Hydration quick adds and history.
-- [ ] Manual activity tracking.
+- [x] Water quick adds, custom amounts, and daily history.
+- [x] Manual activity tracking for cycling, weight lifting, and walking.
 - [ ] Daily log and journal.
 
 ## Milestone 3 — RPG progression
@@ -26,8 +26,9 @@ All feature milestones are pending. Documentation setup is separate from applica
 ## Milestone 4 — Integrations and analytics
 - [ ] Optional Health Connect with source deduplication.
 - [ ] Barcode scanner and optional Open Food Facts lookup.
-- [ ] Sleep and body measurements.
-- [ ] Advanced charts and weekly/monthly reports.
+- [x] Manual sleep duration and body measurements.
+- [x] Date-filtered progress charts and daily history for weight, movement, water, steps, sleep, food, and body measurements.
+- [ ] Weekly and monthly reports.
 - [ ] Validated backup/restore, CSV export and deletion.
 
 ## Milestone 5 — Adventure
@@ -36,6 +37,7 @@ All feature milestones are pending. Documentation setup is separate from applica
 - [ ] Character customization.
 
 ## Milestone 6 — Release preparation
+- [x] Private Android update checks, downloads, installer, and CI signing configuration.
 - [ ] Accessibility, performance, reduced motion and screen-size checks.
 - [ ] Automated tests, English/Dutch localization.
 - [ ] Home widgets and optional local reminders.

@@ -2,13 +2,13 @@
 
 **Track. Build Habits. Level Up.**
 
-FitGoblin is a planned native Android, offline-first health and habit companion for adults who enjoy RPG progression. Track weight, nutrition, hydration, activity and recovery; earn progress through sustainable actions, not restrictive eating or rapid weight loss.
+FitGoblin is a native Android, offline-first health and habit companion for adults who enjoy RPG progression. Track weight, nutrition, hydration, activity and recovery; earn progress through sustainable actions, not restrictive eating or rapid weight loss.
 
 ## Status
-Pre-development. No Android application, Gradle wrapper, APK or completed feature milestone is currently asserted. The next task is Milestone 1.
+Milestone 1 introduces the Android app foundation, with local onboarding, weight tracking, Home, Daily Log, Progress, Achievements and Profile. Daily Log also tracks water intake, cycling, weight lifting, and walking. Daily Log also includes manual food, sleep, steps, and body measurements. Recovery and RPG rewards are planned in later milestones.
 
-## Planned technology
-Kotlin, Jetpack Compose, Room and local-first storage. Optional Android Health Connect and food barcode lookup in later milestones. No mandatory accounts, servers or subscriptions.
+## Technology
+Kotlin, Jetpack Compose, Navigation Compose and Room. Optional Android Health Connect and food barcode lookup in later milestones. No mandatory accounts, servers or subscriptions.
 
 ## Project documentation
 - [Agent instructions](AGENTS.md)
@@ -19,10 +19,38 @@ Kotlin, Jetpack Compose, Room and local-first storage. Optional Android Health C
 - [Changelog](CHANGELOG.md)
 
 ## Development
-Read AGENTS.md and the relevant roadmap milestone. Concrete build commands and environment requirements will be added when the Android project is scaffolded. Report actual build/test results and do not claim an APK exists until generated.
+Use JDK 17 or 21, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK or set `sdk.dir` in an untracked `local.properties` file. Android Studio can sync and run the `app` module on Android 8.0 (API 26) or later.
+
+```sh
+./gradlew :app:assembleDebug :app:testDebugUnitTest
+./gradlew :app:connectedDebugAndroidTest
+```
+
+The first command writes the debug APK to `app/build/outputs/apk/debug/app-debug.apk`. The second runs the Room persistence test on a connected device or emulator. Pull request builds also provide a `FitGoblin-debug` artifact in GitHub Actions.
+
+To try weight tracking, finish onboarding and select **Log weight** on Home. In **Log**, use the arrows to browse dates and the edit icon to update or delete an entry. **Progress** shows the weight trend by range. **Profile** lets you change units, a target weight, and weight tracking visibility.
+
+In **Log**, use the water quick-add buttons or enter a custom amount in mL. Use **Log activity** to select cycling, weight lifting, or walking and enter the duration and optional notes. Browse older entries with the date arrows or **Log History**.
 
 ## Privacy and health
 Personal health data stays local by default. Optional integrations must be explicitly enabled. FitGoblin is not a medical diagnostic tool; estimates and game attributes are not clinical measurements. No real health data or signing secrets belong in Git.
 
 ## License
 Not yet selected by the repository owner. No open-source license is implied.
+
+In **Log → Food, Sleep & Measurements**, enter calories and optional protein, carbs, and fat for a named food, sleep duration, steps, or a body measurement. Body measurements include waist, chest, hips, upper arm, thigh, and body fat. Use **Progress** to choose a range and a metric, tap a chart for a period value, or open **Show daily details** for individual days. Macro totals represent the values entered, and long chart ranges group days into periods.
+
+## Private Android updates
+
+Open **Profile → App updates**, enter a fine-grained GitHub personal access token scoped to `RobinV87/fitgoblin` with **Actions: Read-only**, then tap **Check for updates**. If a newer signed build is available, tap **Download & install**. Android may ask you to allow installs from FitGoblin, then asks you to confirm the update.
+
+FitGoblin holds the token in memory while the updater screen is open. It sends the token to GitHub’s API and follows the update download redirect without credentials. Only the update controls use the internet. From **Open private builds**, you can also download a ZIP in your signed-in browser and use **Select APK or ZIP**.
+
+The repository owner can enable repeatable signing by setting the private GitHub Actions secret `FITGOBLIN_ANDROID_KEYSTORE_BASE64` to a base64-encoded copy of a dedicated Android debug keystore. It must use the standard debug alias `androiddebugkey` and store/key password `android`. Keep a private backup of that keystore and use it for all future updates. For local builds, set `FITGOBLIN_UPDATE_KEYSTORE` to the path of the same keystore. CI assigns increasing build numbers from the workflow run number.
+
+GitHub build artifacts are private. The in-app check lists newer **FitGoblin-update-<build>** artifacts. An artifact named **FitGoblin-debug** uses the temporary runner key and is excluded from that check. Android only installs an update over a build signed with the same certificate. If your existing preview uses a different certificate, keep it installed while arranging to save or transfer its local records.
+
+
+## Public Android updates
+
+When the repository is public, **Profile → App updates → Check for public updates** checks GitHub releases without a token. Run **Android debug build** manually with **Require the private update signing key** enabled to build and publish a signed prerelease. The workflow requires the existing `FITGOBLIN_ANDROID_KEYSTORE_BASE64` secret. The first installed release and every later release must use the same key for Android to retain app data during updates.

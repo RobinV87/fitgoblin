@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">FitGoblin</string>
+    <style name="Theme.FitGoblin.Base" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#101012</item>
+        <item name="android:colorAccent">#FF923D</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <style name="Theme.FitGoblin" parent="Theme.FitGoblin.Base" />
+</resources>
