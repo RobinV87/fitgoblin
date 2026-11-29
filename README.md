@@ -5,7 +5,7 @@
 FitGoblin is a native Android, offline-first health and habit companion for adults who enjoy RPG progression. Track weight, nutrition, hydration, activity and recovery; earn progress through sustainable actions, not restrictive eating or rapid weight loss.
 
 ## Status
-Milestone 1 introduces the Android app foundation, with local onboarding, weight tracking, Home, Daily Log, Progress, Achievements and Profile. Daily Log also tracks water intake, cycling, weight lifting, and walking. Nutrition, recovery, and RPG rewards are planned in later milestones.
+Milestone 1 introduces the Android app foundation, with local onboarding, weight tracking, Home, Daily Log, Progress, Achievements and Profile. Daily Log also tracks water intake, cycling, weight lifting, and walking. Daily Log also includes manual food, sleep, steps, and body measurements. Recovery and RPG rewards are planned in later milestones.
 
 ## Technology
 Kotlin, Jetpack Compose, Navigation Compose and Room. Optional Android Health Connect and food barcode lookup in later milestones. No mandatory accounts, servers or subscriptions.
@@ -37,6 +37,8 @@ Personal health data stays local by default. Optional integrations must be expli
 
 ## License
 Not yet selected by the repository owner. No open-source license is implied.
+
+In **Log → Food, Sleep & Measurements**, enter calories and optional protein, carbs, and fat for a named food, sleep duration, steps, or a body measurement. Body measurements include waist, chest, hips, upper arm, thigh, and body fat. Use **Progress** to choose a range and a metric, tap a chart for a period value, or open **Show daily details** for individual days. Macro totals represent the values entered, and long chart ranges group days into periods.
 
 ## Private Android updates
 

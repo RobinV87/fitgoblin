@@ -26,8 +26,9 @@ Milestones are implemented in order. Check off work after verification.
 ## Milestone 4 — Integrations and analytics
 - [ ] Optional Health Connect with source deduplication.
 - [ ] Barcode scanner and optional Open Food Facts lookup.
-- [ ] Sleep and body measurements.
-- [ ] Advanced charts and weekly/monthly reports.
+- [x] Manual sleep duration and body measurements.
+- [x] Date-filtered progress charts and daily history for weight, movement, water, steps, sleep, food, and body measurements.
+- [ ] Weekly and monthly reports.
 - [ ] Validated backup/restore, CSV export and deletion.
 
 ## Milestone 5 — Adventure

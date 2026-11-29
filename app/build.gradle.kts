@@ -5,7 +5,7 @@ plugins {
     id("com.google.devtools.ksp")
     id("androidx.room")
 }
-val buildNumber = providers.gradleProperty("fitGoblinBuildNumber").map(String::toInt).orElse(3)
+val buildNumber = providers.gradleProperty("fitGoblinBuildNumber").map(String::toInt).orElse(4)
 val updateKey = providers.environmentVariable("FITGOBLIN_UPDATE_KEYSTORE")
 
 android {
@@ -17,7 +17,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = buildNumber.get()
-        versionName = "0.3.0"
+        versionName = "0.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     updateKey.orNull?.let { path ->

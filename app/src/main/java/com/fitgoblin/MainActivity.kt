@@ -112,7 +112,7 @@ private fun FitGoblinTabs(profile: UserProfile, records: Records, model: FitGobl
                     editorId = it.id
                 }
             }
-            composable(Tab.Progress.name) { ProgressScreen(profile, visibleWeights, addWeight) }
+            composable(Tab.Progress.name) { ProgressScreen(profile, records.copy(weights = visibleWeights)) { openTab(Tab.Log) } }
             composable(Tab.Achievements.name) { AchievementsScreen() }
             composable(Tab.Profile.name) {
                 ProfileForm(profile, saving, Modifier.padding(horizontal = 12.dp)) { updated, _, done ->

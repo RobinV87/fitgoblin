@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+
+- Added graphs, date ranges, daily details, and summaries for all recorded metrics.
+- Added manual logging for food and macros, sleep duration, steps, and body measurements.
 - Added a private Android update installer in Profile with APK and build ZIP support.
 
 - Added offline water tracking with quick adds, custom amounts, and daily totals.

@@ -144,7 +144,8 @@ internal fun LogScreen(
     }
     if (date != today) TextButton(onClick = { day = today.toEpochDay() }) { Text("Back to today") }
     DailyTracking(day, records, model, saving)
-    val history = (weights.map { it.day } + records.water.map { it.day } + records.activities.map { it.day })
+    HealthTracking(day, records.health, model, saving)
+    val history = (weights.map { it.day } + records.water.map { it.day } + records.activities.map { it.day } + records.health.map { it.day })
         .distinct().sortedDescending()
     if (history.isNotEmpty()) {
         Panel(Modifier.fillMaxWidth()) {
@@ -155,46 +156,6 @@ internal fun LogScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-internal fun ProgressScreen(profile: UserProfile, weights: List<WeightEntry>, add: () -> Unit) = Screen {
-    Heading(Icons.Rounded.BarChart, "Progress", large = true, tint = Ink)
-    if (profile.trackWeight) {
-        val today = LocalDate.now()
-        val ranges = linkedMapOf(
-            "Last 7 weeks" to today.minusDays(48),
-            "Last 7 days" to today.minusDays(6),
-            "Last 30 days" to today.minusDays(29),
-            "Last 90 days" to today.minusDays(89),
-            "Last 6 months" to today.minusMonths(6).plusDays(1),
-            "Last year" to today.minusYears(1).plusDays(1),
-            "All time" to null,
-        )
-        var range by rememberSaveable { mutableStateOf("Last 7 weeks") }
-        var menu by remember { mutableStateOf(false) }
-        Box {
-            OutlinedButton(onClick = { menu = true }) {
-                Icon(Icons.Rounded.DateRange, null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(range)
-                Icon(Icons.Rounded.ExpandMore, null)
-            }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                ranges.keys.forEach { choice ->
-                    DropdownMenuItem(text = { Text(choice) }, onClick = { range = choice; menu = false })
-                }
-            }
-        }
-        val start = ranges.getValue(range)
-        val entries = if (start == null) weights else weights.filter { it.day in start.toEpochDay()..today.toEpochDay() }
-        TrendChart(entries, profile, add)
-    }
-    Panel(Modifier.fillMaxWidth()) {
-        Heading(Icons.Rounded.Shield, "Character Progression", tint = Gold)
-        Text("Level 1", fontWeight = FontWeight.Bold)
-        Caption("Character attributes unlock when habit tracking arrives.")
     }
 }
 

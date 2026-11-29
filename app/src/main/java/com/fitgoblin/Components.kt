@@ -63,8 +63,8 @@ internal fun Heading(icon: ImageVector, title: String, large: Boolean = false, t
 }
 
 @Composable
-internal fun Caption(text: String, color: Color = Muted) {
-    Text(text, color = color, style = MaterialTheme.typography.bodySmall)
+internal fun Caption(text: String, color: Color = Muted, modifier: Modifier = Modifier) {
+    Text(text, modifier = modifier, color = color, style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable

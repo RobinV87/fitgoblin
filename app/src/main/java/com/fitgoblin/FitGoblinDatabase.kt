@@ -46,6 +46,12 @@ internal interface FitGoblinDao {
     @Upsert suspend fun saveActivity(entry: ActivityEntry)
     @Delete suspend fun deleteActivity(entry: ActivityEntry)
 
+    @Query("SELECT * FROM HealthEntry ORDER BY day DESC, recordedAt DESC, id DESC")
+    fun health(): Flow<List<HealthEntry>>
+
+    @Upsert suspend fun saveHealth(entry: HealthEntry)
+    @Delete suspend fun deleteHealth(entry: HealthEntry)
+
     @Transaction
     suspend fun finishOnboarding(profile: UserProfile, initialWeight: WeightEntry?) {
         saveProfile(profile)
@@ -54,9 +60,9 @@ internal interface FitGoblinDao {
 }
 
 @Database(
-    entities = [WeightEntry::class, UserProfile::class, WaterEntry::class, ActivityEntry::class],
-    version = 2,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    entities = [WeightEntry::class, UserProfile::class, WaterEntry::class, ActivityEntry::class, HealthEntry::class],
+    version = 3,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 internal abstract class FitGoblinDatabase : RoomDatabase() {
     abstract fun records(): FitGoblinDao

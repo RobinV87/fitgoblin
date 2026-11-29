@@ -34,6 +34,7 @@ class DatabaseTest {
                 val dao = database.records()
                 assertEquals("Test", dao.profile().first()?.name)
                 assertEquals(listOf(84.0), dao.weights().first().map { it.kg })
+                dao.saveHealth(HealthEntry(day = 2, recordedAt = 199, kind = HealthKind.Food, amount = 420.0, note = "Test meal", protein = 18.0))
                 dao.saveWater(WaterEntry(day = 2, recordedAt = 200, milliliters = 250))
                 dao.saveWater(WaterEntry(day = 2, recordedAt = 201, milliliters = 500))
                 ActivityKind.entries.forEach { kind ->
@@ -46,6 +47,15 @@ class DatabaseTest {
             val reopened = Room.databaseBuilder(context, FitGoblinDatabase::class.java, file).build()
             try {
                 val dao = reopened.records()
+                val food = dao.health().first().single()
+                assertEquals(HealthKind.Food, food.kind)
+                assertEquals(18.0, food.protein)
+                assertNull(food.carbs)
+                dao.saveHealth(food.copy(protein = 20.0))
+                assertEquals(20.0, dao.health().first().single().protein)
+                dao.deleteHealth(food)
+                assertTrue(dao.health().first().isEmpty())
+
                 val drinks = dao.water().first()
                 assertEquals(listOf(500, 250), drinks.map { it.milliliters })
                 dao.saveWater(drinks.first().copy(milliliters = 600))
