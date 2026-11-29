@@ -1,10 +1,10 @@
 # FitGoblin Roadmap
 
-All feature milestones are pending. Documentation setup is separate from application implementation. Work in order; do not mark unchecked items complete without verification.
+Milestones are implemented in order. Check off work after verification.
 
 ## Milestone 1 — Core foundation (next)
-- [ ] Inspect repository and visual reference or report it missing.
-- [ ] Android Kotlin/Compose project and Gradle wrapper.
+- [x] Inspect repository and visual reference. Used the image supplied with the build request.
+- [x] Android Kotlin/Compose project and Gradle wrapper.
 - [ ] Custom theme, reusable design components and five-tab navigation.
 - [ ] Room persistence and initial schema.
 - [ ] Onboarding, dashboard and settings foundation.

@@ -2,13 +2,13 @@
 
 **Track. Build Habits. Level Up.**
 
-FitGoblin is a planned native Android, offline-first health and habit companion for adults who enjoy RPG progression. Track weight, nutrition, hydration, activity and recovery; earn progress through sustainable actions, not restrictive eating or rapid weight loss.
+FitGoblin is a native Android, offline-first health and habit companion for adults who enjoy RPG progression. Track weight, nutrition, hydration, activity and recovery; earn progress through sustainable actions, not restrictive eating or rapid weight loss.
 
 ## Status
-Pre-development. No Android application, Gradle wrapper, APK or completed feature milestone is currently asserted. The next task is Milestone 1.
+Milestone 1 introduces the Android app foundation, with local onboarding, weight tracking, Home, Daily Log, Progress, Achievements and Profile. Daily nutrition, hydration, movement, recovery and RPG rewards are planned in later milestones.
 
-## Planned technology
-Kotlin, Jetpack Compose, Room and local-first storage. Optional Android Health Connect and food barcode lookup in later milestones. No mandatory accounts, servers or subscriptions.
+## Technology
+Kotlin, Jetpack Compose, Navigation Compose and Room. Optional Android Health Connect and food barcode lookup in later milestones. No mandatory accounts, servers or subscriptions.
 
 ## Project documentation
 - [Agent instructions](AGENTS.md)
@@ -19,7 +19,16 @@ Kotlin, Jetpack Compose, Room and local-first storage. Optional Android Health C
 - [Changelog](CHANGELOG.md)
 
 ## Development
-Read AGENTS.md and the relevant roadmap milestone. Concrete build commands and environment requirements will be added when the Android project is scaffolded. Report actual build/test results and do not claim an APK exists until generated.
+Use JDK 17 or 21, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK or set `sdk.dir` in an untracked `local.properties` file. Android Studio can sync and run the `app` module on Android 8.0 (API 26) or later.
+
+```sh
+./gradlew :app:assembleDebug :app:testDebugUnitTest
+./gradlew :app:connectedDebugAndroidTest
+```
+
+The first command writes the debug APK to `app/build/outputs/apk/debug/app-debug.apk`. The second runs the Room persistence test on a connected device or emulator.
+
+To try weight tracking, finish onboarding and select **Log weight** on Home. In **Log**, use the arrows to browse dates and the edit icon to update or delete an entry. **Progress** shows the weight trend by range. **Profile** lets you change units, a target weight, and weight tracking visibility.
 
 ## Privacy and health
 Personal health data stays local by default. Optional integrations must be explicitly enabled. FitGoblin is not a medical diagnostic tool; estimates and game attributes are not clinical measurements. No real health data or signing secrets belong in Git.

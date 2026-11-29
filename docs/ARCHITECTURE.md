@@ -1,6 +1,8 @@
 # FitGoblin Architecture
 
-Status: proposed, pre-implementation. Validate dependencies and SDK compatibility when scaffolding; no versions or build results are asserted yet.
+Milestone 1 uses a single Android module targeting API 35 with a minimum of API 26. Navigation Compose saves tab state. A lifecycle-aware ViewModel observes Room via Flow and coordinates writes. The initial schema contains a single local profile and weight entries, with onboarding saved in one transaction.
+
+Weights are stored in kilograms. An entry retains its selected local day, recording instant and time zone. The chart uses the latest entry per local day. The seven-day average uses all weigh-ins in that window. Weight visibility and unit settings live with the profile in Room. DataStore and integrations remain planned.
 
 ## Stack
 Native Android: Kotlin, Jetpack Compose, customized Material 3, Navigation Compose, ViewModel/StateFlow, Coroutines, Room, DataStore, Gradle Kotlin DSL. WorkManager for deferrable work only. Optional Health Connect and camera/barcode integration in later milestones.
@@ -20,4 +22,4 @@ Pure Kotlin deterministic domain engine, auditable XP ledger with stable event I
 Manual logging always available. Request optional Health Connect permissions only when enabled; source attribution and deduplication; graceful unavailable/denied states. Optional Open Food Facts lookup with local cache, verified servings, API and license review. No mandatory backend, accounts, hidden telemetry or automatic health uploads. Disable or exclude sensitive data from automatic Android backup until explicitly designed; user-controlled export and restore via Android document picker. Validate backup format before applying; support complete deletion including local photos and cached personal records.
 
 ## Quality
-Unit tests for domain calculations, Room migration/integration tests, Compose UI tests where relevant. Check persistence, rotation, navigation, update and multiple display sizes. Run Gradle tasks only when configured; document exact commands and actual results. Keep sensitive data and signing keys out of Git. Build instructions become concrete once Gradle wrapper exists.
+Unit tests for domain calculations, Room migration/integration tests, Compose UI tests where relevant. Check persistence, rotation, navigation, update and multiple display sizes. Build and test commands are in the README. Keep sensitive data and signing keys out of Git.

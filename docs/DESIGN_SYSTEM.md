@@ -1,6 +1,6 @@
 # FitGoblin Design System
 
-Status: proposed. The original reference image should live at docs/design-reference.png; until supplied, use this written description and do not claim to have inspected the image.
+The Milestone 1 implementation uses the reference supplied with the build request. A copy of the reference is absent from the repository. Original generated goblin and mountain artwork ships as a WebP resource for the character header.
 
 ## Visual identity
 Premium dark Android fitness companion with subtle original fantasy RPG art. Friendly green goblin adventurer, orange/brown hood, gear and expressive face. Adult-oriented, not cartoon overload. Charcoal cards, warm orange highlights, restrained textures and consistent typography. No copied franchise assets or flattened mockup screens.
