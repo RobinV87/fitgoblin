@@ -21,7 +21,7 @@ private enum class EntryType { Water, Activity }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun DailyTracking(day: Long, records: Records, model: FitGoblinViewModel, saving: Boolean) {
+internal fun DailyTracking(day: Long, records: Records, model: FitGoblinViewModel, saving: Boolean, training: Boolean) {
     val revision by model.dailyRevision.collectAsStateWithLifecycle()
     var openedAt by rememberSaveable(day) { mutableLongStateOf(revision) }
     var editor by rememberSaveable(day) { mutableStateOf<EntryType?>(null) }
@@ -36,7 +36,7 @@ internal fun DailyTracking(day: Long, records: Records, model: FitGoblinViewMode
 
     val water = records.water.filter { it.day == day }
     val activities = records.activities.filter { it.day == day }
-    Panel(Modifier.fillMaxWidth()) {
+    if (!training) Panel(Modifier.fillMaxWidth()) {
         Heading(Icons.Rounded.WaterDrop, "Water", tint = Blue)
         Text("${water.sumOf { it.milliliters.toLong() }} mL logged")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -58,7 +58,7 @@ internal fun DailyTracking(day: Long, records: Records, model: FitGoblinViewMode
         }
     }
 
-    Panel(Modifier.fillMaxWidth()) {
+    if (training) Panel(Modifier.fillMaxWidth()) {
         Heading(Icons.AutoMirrored.Rounded.DirectionsWalk, "Activity")
         if (activities.isEmpty()) Caption("No activities logged for this day.")
         else Text("${activities.sumOf { it.minutes.toLong() }} min logged")

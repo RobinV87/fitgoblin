@@ -5,7 +5,7 @@
 FitGoblin is a native Android, offline-first health and habit companion for adults who enjoy RPG progression. Track weight, nutrition, hydration, activity and recovery; earn progress through sustainable actions, not restrictive eating or rapid weight loss.
 
 ## Status
-Milestone 1 introduces the Android app foundation, with local onboarding, weight tracking, Home, Daily Log, Progress, Achievements and Profile. Daily Log also tracks water intake, cycling, weight lifting, and walking. Daily Log also includes manual food, sleep, steps, and body measurements. Recovery and RPG rewards are planned in later milestones.
+FitGoblin includes local onboarding, weight tracking, habits, training, progress charts, achievements, and profile settings. The Habits tab tracks water, food, sleep, steps, and body measurements. The Training tab tracks cycling, weight lifting, and walking. Recovery and RPG rewards are planned in later milestones.
 
 ## Technology
 Kotlin, Jetpack Compose, Navigation Compose and Room. Optional Android Health Connect and food barcode lookup in later milestones. No mandatory accounts, servers or subscriptions.
@@ -28,9 +28,9 @@ Use JDK 17 or 21, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_H
 
 The first command writes the debug APK to `app/build/outputs/apk/debug/app-debug.apk`. The second runs the Room persistence test on a connected device or emulator. Pull request builds also provide a `FitGoblin-debug` artifact in GitHub Actions.
 
-To try weight tracking, finish onboarding and select **Log weight** on Home. In **Log**, use the arrows to browse dates and the edit icon to update or delete an entry. **Progress** shows the weight trend by range. **Profile** lets you change units, a target weight, and weight tracking visibility.
+To try weight tracking, finish onboarding and select **Log weight** on Home. In **Habits**, use the arrows to browse dates and the edit icon to update or delete an entry. **Progress** shows the weight trend by range. **Profile** lets you change units, a target weight, and weight tracking visibility.
 
-In **Log**, use the water quick-add buttons or enter a custom amount in mL. Use **Log activity** to select cycling, weight lifting, or walking and enter the duration and optional notes. Browse older entries with the date arrows or **Log History**.
+In **Habits**, use the water quick-add buttons or enter a custom amount in mL. In **Training**, use **Log activity** to select cycling, weight lifting, or walking and enter the duration and optional notes. Browse older entries with the date arrows or the history section.
 
 ## Privacy and health
 Personal health data stays local by default. Optional integrations must be explicitly enabled. FitGoblin is not a medical diagnostic tool; estimates and game attributes are not clinical measurements. No real health data or signing secrets belong in Git.
@@ -38,7 +38,7 @@ Personal health data stays local by default. Optional integrations must be expli
 ## License
 Not yet selected by the repository owner. No open-source license is implied.
 
-In **Log → Food, Sleep & Measurements**, enter calories and optional protein, carbs, and fat for a named food, sleep duration, steps, or a body measurement. Body measurements include waist, chest, hips, upper arm, thigh, and body fat. Use **Progress** to choose a range and a metric, tap a chart for a period value, or open **Show daily details** for individual days. Macro totals represent the values entered, and long chart ranges group days into periods.
+In **Habits → Food, Sleep & Measurements**, enter calories and optional protein, carbs, and fat for a named food, sleep duration, steps, or a body measurement. Body measurements include waist, chest, hips, upper arm, thigh, and body fat. Use **Progress** to choose a range and a metric, tap a chart for a period value, or open **Show daily details** for individual days. Macro totals represent the values entered, and long chart ranges group days into periods.
 
 ## Private Android updates
 
