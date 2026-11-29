@@ -5,7 +5,7 @@
 FitGoblin is a native Android, offline-first health and habit companion for adults who enjoy RPG progression. Track weight, nutrition, hydration, activity and recovery; earn progress through sustainable actions, not restrictive eating or rapid weight loss.
 
 ## Status
-FitGoblin includes local onboarding, weight tracking, habits, training, progress charts, achievements, and profile settings. The Habits tab tracks water, food, sleep, steps, and body measurements. The Training tab tracks cycling, weight lifting, and walking. Recovery and RPG rewards are planned in later milestones.
+FitGoblin includes local onboarding, weight tracking, habits, training, progress charts, achievements, and profile settings. The Habits tab tracks water, food, sleep, and body measurements. The Training tab tracks steps, cycling, weight lifting, and walking. Recovery and RPG rewards are planned in later milestones.
 
 ## Technology
 Kotlin, Jetpack Compose, Navigation Compose and Room. Optional Android Health Connect and food barcode lookup in later milestones. No mandatory accounts, servers or subscriptions.
@@ -38,7 +38,7 @@ Personal health data stays local by default. Optional integrations must be expli
 ## License
 Not yet selected by the repository owner. No open-source license is implied.
 
-In **Habits → Food, Sleep & Measurements**, enter calories and optional protein, carbs, and fat for a named food, sleep duration, steps, or a body measurement. Body measurements include waist, chest, hips, upper arm, thigh, and body fat. Use **Progress** to choose a range and a metric, tap a chart for a period value, or open **Show daily details** for individual days. Macro totals represent the values entered, and long chart ranges group days into periods.
+In **Habits**, enter calories and optional protein, carbs, and fat for a named food, sleep duration, steps, or a body measurement. Body measurements include waist, chest, hips, upper arm, thigh, and body fat. Use **Progress** to choose a range, metric group, and metric, compare with the preceding period, tap a chart for a period value, or open **Show daily details** for individual days. Macro totals represent the values entered, and long chart ranges group days into periods.
 
 ## Private Android updates
 

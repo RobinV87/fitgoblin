@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Organized food, sleep, steps, and body measurements into separate logging sections.
+- Grouped progress metrics and added an overview and comparisons with the previous period.
+- Moved step logging and history into Training.
+
 - Split habits and training into separate navigation tabs with their own histories.
 
 - Added public release update checks and signed release publishing.

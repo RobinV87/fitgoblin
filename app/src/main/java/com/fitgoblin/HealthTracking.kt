@@ -19,38 +19,64 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.text.DecimalFormatSymbols
 
 @Composable
-internal fun HealthTracking(day: Long, entries: List<HealthEntry>, model: FitGoblinViewModel, saving: Boolean) {
+internal fun HealthTracking(day: Long, entries: List<HealthEntry>, model: FitGoblinViewModel, saving: Boolean, training: Boolean) {
     val today = entries.filter { it.day == day }
     val revision by model.dailyRevision.collectAsStateWithLifecycle()
     var openedAt by rememberSaveable(day) { mutableLongStateOf(revision) }
     var editing by rememberSaveable(day) { mutableStateOf<Long?>(null) }
-    fun open(id: Long) {
+    var selectedKind by rememberSaveable(day) { mutableStateOf(HealthKind.Food) }
+    fun open(id: Long, kind: HealthKind) {
         openedAt = revision
+        selectedKind = kind
         editing = id
     }
-    Panel(Modifier.fillMaxWidth()) {
-        Heading(Icons.Rounded.MonitorHeart, "Food, Sleep & Measurements")
-        Caption("Log food, sleep, steps, or a body measurement.")
-        Button(onClick = { open(0) }, enabled = !saving) {
-            Icon(Icons.Rounded.Add, contentDescription = null)
-            Text("Add health entry")
-        }
-        today.forEach { entry ->
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    val label = if (entry.kind == HealthKind.Food) entry.note else entry.kind.label
-                    Text("$label · ${formatStat(entry.amount, entry.kind.unit)}")
-                    if (entry.kind == HealthKind.Food) {
-                        val macros = listOfNotNull(
-                            entry.protein?.let { "${formatStat(it, "g")} protein" },
-                            entry.carbs?.let { "${formatStat(it, "g")} carbs" },
-                            entry.fat?.let { "${formatStat(it, "g")} fat" },
-                        )
-                        if (macros.isNotEmpty()) Caption(macros.joinToString(" · "))
-                    } else if (entry.note.isNotBlank()) Caption(entry.note)
+    val sections = if (training) listOf(
+        "Steps" to listOf(HealthKind.Steps),
+    ) else listOf(
+        "Food" to listOf(HealthKind.Food),
+        "Sleep" to listOf(HealthKind.Sleep),
+        "Body measurements" to HealthKind.entries.filter { it !in listOf(HealthKind.Food, HealthKind.Sleep, HealthKind.Steps) },
+    )
+    sections.forEach { (title, kinds) ->
+        val matching = today.filter { it.kind in kinds }
+        Panel(Modifier.fillMaxWidth()) {
+            Heading(Icons.Rounded.MonitorHeart, title)
+            if (matching.isEmpty()) Caption("No ${title.lowercase()} logged for this day.")
+            matching.forEach { entry ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        val label = if (entry.kind == HealthKind.Food) entry.note else entry.kind.label
+                        Text("$label · ${formatStat(entry.amount, entry.kind.unit)}")
+                        if (entry.kind == HealthKind.Food) {
+                            val macros = listOfNotNull(
+                                entry.protein?.let { "${formatStat(it, "g")} protein" },
+                                entry.carbs?.let { "${formatStat(it, "g")} carbs" },
+                                entry.fat?.let { "${formatStat(it, "g")} fat" },
+                            )
+                            if (macros.isNotEmpty()) Caption(macros.joinToString(" · "))
+                        } else if (entry.note.isNotBlank()) Caption(entry.note)
+                    }
+                    IconButton(onClick = { open(entry.id, entry.kind) }, enabled = !saving) {
+                        Icon(Icons.Rounded.Edit, contentDescription = "Edit ${entry.kind.label.lowercase()} entry")
+                    }
                 }
-                IconButton(onClick = { open(entry.id) }, enabled = !saving) {
-                    Icon(Icons.Rounded.Edit, contentDescription = "Edit ${entry.kind.label.lowercase()} entry")
+            }
+            if (kinds.size == 1) {
+                TextButton(onClick = { open(0, kinds.first()) }, enabled = !saving) {
+                    Text("Log ${title.lowercase()}")
+                }
+            } else {
+                var menu by remember { mutableStateOf(false) }
+                Box {
+                    TextButton(onClick = { menu = true }, enabled = !saving) { Text("Log measurement") }
+                    DropdownMenu(menu, { menu = false }) {
+                        kinds.forEach { kind ->
+                            DropdownMenuItem(text = { Text(kind.label) }, onClick = {
+                                menu = false
+                                open(0, kind)
+                            })
+                        }
+                    }
                 }
             }
         }
@@ -59,12 +85,12 @@ internal fun HealthTracking(day: Long, entries: List<HealthEntry>, model: FitGob
     if (openedAt != revision) return
     val existing = today.firstOrNull { it.id == id }
     if (id != 0L && existing == null) return
-    HealthEditor(day, existing, model, saving) { editing = null }
+    HealthEditor(day, existing, selectedKind, model, saving) { editing = null }
 }
 
 @Composable
-private fun HealthEditor(day: Long, entry: HealthEntry?, model: FitGoblinViewModel, saving: Boolean, dismiss: () -> Unit) {
-    var kind by rememberSaveable { mutableStateOf(entry?.kind ?: HealthKind.Food) }
+private fun HealthEditor(day: Long, entry: HealthEntry?, selectedKind: HealthKind, model: FitGoblinViewModel, saving: Boolean, dismiss: () -> Unit) {
+    val kind = entry?.kind ?: selectedKind
     var amount by rememberSaveable { mutableStateOf(entry?.amount?.let { formatStat(it, "", grouping = false) }.orEmpty()) }
     var note by rememberSaveable { mutableStateOf(entry?.note.orEmpty()) }
     var protein by rememberSaveable { mutableStateOf(entry?.protein?.let { formatStat(it, "", grouping = false) }.orEmpty()) }
@@ -72,29 +98,16 @@ private fun HealthEditor(day: Long, entry: HealthEntry?, model: FitGoblinViewMod
     var fat by rememberSaveable { mutableStateOf(entry?.fat?.let { formatStat(it, "", grouping = false) }.orEmpty()) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
-    var menu by remember { mutableStateOf(false) }
     val isFood = kind == HealthKind.Food
     val onSaved: (Boolean) -> Unit = { if (it) dismiss() else error = "Couldn’t update this entry. Try again." }
     AlertDialog(
         onDismissRequest = { if (!saving) { if (confirmDelete) confirmDelete = false else dismiss() } },
-        title = { Text(if (confirmDelete) "Delete this entry?" else if (entry == null) "Add health entry" else "Edit health entry") },
+        title = { Text(if (confirmDelete) "Delete this entry?" else if (entry == null) "Log ${kind.label.lowercase()}" else "Edit ${kind.label.lowercase()}") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (confirmDelete) {
                     Text("This removes the entry from your log and progress.")
                 } else {
-                    Box {
-                        OutlinedButton(enabled = !saving, onClick = { menu = true }) { Text(kind.label) }
-                        DropdownMenu(menu, { menu = false }) {
-                            HealthKind.entries.forEach { choice ->
-                                DropdownMenuItem(text = { Text(choice.label) }, onClick = {
-                                    if (kind != choice) amount = ""
-                                    kind = choice
-                                    menu = false
-                                })
-                            }
-                        }
-                    }
                     val label = when (kind) {
                         HealthKind.Sleep -> "Sleep duration (minutes)"
                         HealthKind.Steps -> "Steps to add"
