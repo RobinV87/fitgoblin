@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added public release update checks and signed release publishing.
+
 - Added in-app checks and downloads for signed private GitHub builds.
 
 - Added graphs, date ranges, daily details, and summaries for all recorded metrics.

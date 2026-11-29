@@ -1,6 +1,7 @@
 package com.fitgoblin
 
 import org.json.JSONObject
+import org.json.JSONArray
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -138,4 +139,66 @@ private fun InputStream.readNBytesCompat(limit: Int): ByteArray {
         if (output.size() + count > limit) throw IOException("Update response is too large")
         output.write(buffer, 0, count)
     }
+}
+
+internal fun findPublicBuild(afterVersion: Long): Long? {
+    val url = URL("https://api.github.com/repos/RobinV87/fitgoblin/releases?per_page=100")
+    return request(url) { connection ->
+        if (connection.responseCode != 200) {
+            throw PrivateUpdateFailure("Public releases are unavailable. Check that the repository is public and try again.")
+        }
+        val releases = connection.inputStream.use {
+            JSONArray(it.readNBytesCompat(2 * 1024 * 1024).toString(Charsets.UTF_8))
+        }
+        (0 until releases.length()).mapNotNull { index ->
+            val release = releases.getJSONObject(index)
+            val tag = release.optString("tag_name")
+            val build = signedArtifactVersion(tag.replaceFirst("android-build-", "FitGoblin-update-"))
+            val assets = release.optJSONArray("assets")
+            val hasApk = assets != null && (0 until assets.length()).any {
+                val asset = assets.getJSONObject(it)
+                asset.optString("name") == "FitGoblin-Android.apk" &&
+                    asset.optString("state") == "uploaded" && asset.optLong("size") > 0
+            }
+            build?.takeIf { tag == "android-build-$it" && !release.optBoolean("draft") && hasApk && it > afterVersion }
+        }.maxOrNull()
+    }
+}
+
+internal fun downloadPublicBuild(version: Long, target: File) {
+    var next = URL("https://github.com/RobinV87/fitgoblin/releases/download/android-build-$version/FitGoblin-Android.apk")
+    repeat(5) {
+        val redirect = request(next, accept = "application/octet-stream") { connection ->
+            if (connection.responseCode in redirectCodes) {
+                val location = connection.getHeaderField("Location") ?: throw IOException("Missing download location")
+                val uri = next.toURI().resolve(location)
+                val host = uri.host ?: throw IOException("Invalid download location")
+                if (uri.scheme != "https" || uri.userInfo != null || uri.port !in listOf(-1, 443) ||
+                    host !in setOf("github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com")) {
+                    throw IOException("Unexpected download host")
+                }
+                uri.toURL()
+            } else {
+                checkResponse(connection)
+                if (connection.contentLengthLong > MAX_UPDATE_ARCHIVE) throw IOException("APK too large")
+                connection.inputStream.use { input ->
+                    target.outputStream().use { output ->
+                        val buffer = ByteArray(65536)
+                        var total = 0L
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            if (total > MAX_UPDATE_ARCHIVE) throw IOException("APK too large")
+                            output.write(buffer, 0, count)
+                        }
+                    }
+                }
+                null
+            }
+        }
+        if (redirect == null) return
+        next = redirect
+    }
+    throw IOException("Too many redirects")
 }

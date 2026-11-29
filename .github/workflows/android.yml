@@ -55,3 +55,25 @@ jobs:
       - name: Remove the runner’s signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/fitgoblin-update.keystore"
+
+  publish:
+    needs: debug
+    if: github.event_name == 'workflow_dispatch' && inputs.require_stable_signing
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: FitGoblin-update-${{ github.run_number + 3 }}
+      - name: Publish signed Android release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          build=$((GITHUB_RUN_NUMBER + 3))
+          mv app-debug.apk FitGoblin-Android.apk
+          gh release create "android-build-$build" FitGoblin-Android.apk \
+            --target "$TARGET_SHA" --prerelease --title "FitGoblin Android build $build" \
+            --notes "FitGoblin Android preview."

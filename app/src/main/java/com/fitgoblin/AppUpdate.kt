@@ -60,6 +60,7 @@ internal fun AppUpdatePanel() {
     val identity = remember(installed) { installed.identity() }
     var token by remember { mutableStateOf("") }
     var available by remember { mutableStateOf<PrivateBuild?>(null) }
+    var publicBuild by remember { mutableStateOf<Long?>(null) }
 
     fun withUpdateWork(failure: String, work: suspend () -> Unit) {
         if (busy) return
@@ -125,6 +126,32 @@ internal fun AppUpdatePanel() {
     Panel(Modifier.fillMaxWidth()) {
         Heading(Icons.Rounded.SystemUpdate, "App updates")
         Caption("Installed version ${installed.versionName} · build ${identity.version}")
+        OutlinedButton(enabled = !busy, onClick = {
+            withUpdateWork("Couldn’t check for updates. Check your connection and try again.") {
+                publicBuild = null
+                val build = withContext(Dispatchers.IO) { findPublicBuild(identity.version) }
+                publicBuild = build
+                status = if (build == null) "You’re using the latest available public build." else "Build $build is available."
+            }
+        }) { Text("Check for public updates") }
+        publicBuild?.let { version ->
+            OutlinedButton(enabled = !busy, onClick = {
+                withUpdateWork("Couldn’t download the update. Try again.") {
+                    pending = false
+                    withContext(Dispatchers.IO) {
+                        val apk = File.createTempFile("public-update-", ".apk", app.cacheDir)
+                        try {
+                            downloadPublicBuild(version, apk)
+                            prepareUpdate(app, identity, version) { apk.inputStream() }
+                        } finally {
+                            apk.delete()
+                        }
+                    }
+                    pending = true
+                    openInstaller()
+                }
+            }) { Text("Download & install public update") }
+        }
         Caption("Use a fine-grained GitHub token with Actions read access to FitGoblin. The token stays in memory while this screen is open.")
         OutlinedTextField(
             value = token,

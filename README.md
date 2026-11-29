@@ -49,3 +49,8 @@ FitGoblin holds the token in memory while the updater screen is open. It sends t
 The repository owner can enable repeatable signing by setting the private GitHub Actions secret `FITGOBLIN_ANDROID_KEYSTORE_BASE64` to a base64-encoded copy of a dedicated Android debug keystore. It must use the standard debug alias `androiddebugkey` and store/key password `android`. Keep a private backup of that keystore and use it for all future updates. For local builds, set `FITGOBLIN_UPDATE_KEYSTORE` to the path of the same keystore. CI assigns increasing build numbers from the workflow run number.
 
 GitHub build artifacts are private. The in-app check lists newer **FitGoblin-update-<build>** artifacts. An artifact named **FitGoblin-debug** uses the temporary runner key and is excluded from that check. Android only installs an update over a build signed with the same certificate. If your existing preview uses a different certificate, keep it installed while arranging to save or transfer its local records.
+
+
+## Public Android updates
+
+When the repository is public, **Profile → App updates → Check for public updates** checks GitHub releases without a token. Run **Android debug build** manually with **Require the private update signing key** enabled to build and publish a signed prerelease. The workflow requires the existing `FITGOBLIN_ANDROID_KEYSTORE_BASE64` secret. The first installed release and every later release must use the same key for Android to retain app data during updates.
