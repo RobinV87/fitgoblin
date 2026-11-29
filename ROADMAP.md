@@ -37,7 +37,7 @@ Milestones are implemented in order. Check off work after verification.
 - [ ] Character customization.
 
 ## Milestone 6 — Release preparation
-- [x] Private Android update installer and CI signing configuration.
+- [x] Private Android update checks, downloads, installer, and CI signing configuration.
 - [ ] Accessibility, performance, reduced motion and screen-size checks.
 - [ ] Automated tests, English/Dutch localization.
 - [ ] Home widgets and optional local reminders.

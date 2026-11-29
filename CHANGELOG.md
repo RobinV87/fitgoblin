@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added in-app checks and downloads for signed private GitHub builds.
+
 - Added graphs, date ranges, daily details, and summaries for all recorded metrics.
 - Added manual logging for food and macros, sleep duration, steps, and body measurements.
 - Added a private Android update installer in Profile with APK and build ZIP support.

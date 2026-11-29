@@ -10,14 +10,18 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -31,6 +35,7 @@ import java.util.zip.ZipInputStream
 
 private const val APK_TYPE = "application/vnd.android.package-archive"
 private const val MAX_APK_BYTES = 128L * 1024 * 1024
+private val updateTokenPattern = Regex("github_pat_[A-Za-z0-9_]+")
 private const val BUILDS_URL = "https://github.com/RobinV87/fitgoblin/actions/workflows/android.yml"
 
 internal data class BuildIdentity(val packageName: String, val version: Long, val signers: Set<String>)
@@ -52,6 +57,30 @@ internal fun AppUpdatePanel() {
     var pending by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     val installed = remember(app) { installedPackage(app) }
+    val identity = remember(installed) { installed.identity() }
+    var token by remember { mutableStateOf("") }
+    var available by remember { mutableStateOf<PrivateBuild?>(null) }
+
+    fun withUpdateWork(failure: String, work: suspend () -> Unit) {
+        if (busy) return
+        busy = true
+        status = null
+        scope.launch {
+            try {
+                work()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (problem: UpdateRejected) {
+                status = problem.message
+            } catch (problem: PrivateUpdateFailure) {
+                status = problem.message
+            } catch (_: Exception) {
+                status = failure
+            } finally {
+                busy = false
+            }
+        }
+    }
 
     fun openInstaller() {
         val file = File(app.cacheDir, "updates/FitGoblin.apk")
@@ -81,32 +110,64 @@ internal fun AppUpdatePanel() {
     }
 
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null && !busy) {
-            busy = true
-            pending = false
-            status = null
-            scope.launch {
-                try {
-                    withContext(Dispatchers.IO) { prepareUpdate(app, uri, installed.identity()) }
-                    pending = true
-                    openInstaller()
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (problem: UpdateRejected) {
-                    status = problem.message
-                } catch (_: Exception) {
-                    status = "Couldn’t read this update. Download the FitGoblin APK or build ZIP again."
-                } finally {
-                    busy = false
+        if (uri != null) {
+            withUpdateWork("Couldn’t read this update. Download the FitGoblin APK or build ZIP again.") {
+                pending = false
+                withContext(Dispatchers.IO) {
+                    prepareUpdate(app, identity, open = { app.contentResolver.openInputStream(uri) })
                 }
+                pending = true
+                openInstaller()
             }
         }
     }
 
     Panel(Modifier.fillMaxWidth()) {
         Heading(Icons.Rounded.SystemUpdate, "App updates")
-        Caption("Installed version ${installed.versionName} · build ${installed.identity().version}")
-        Caption("Sign in to GitHub in your browser to download a private build, then select the APK or ZIP here.")
+        Caption("Installed version ${installed.versionName} · build ${identity.version}")
+        Caption("Use a fine-grained GitHub token with Actions read access to FitGoblin. The token stays in memory while this screen is open.")
+        OutlinedTextField(
+            value = token,
+            onValueChange = {
+                token = it
+                available = null
+            },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !busy,
+            singleLine = true,
+            label = { Text("GitHub update token") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            visualTransformation = PasswordVisualTransformation(),
+        )
+        OutlinedButton(enabled = !busy && updateTokenPattern.matches(token.trim()), onClick = {
+            val credential = token.trim()
+            withUpdateWork("Couldn’t check for updates. Check your connection and try again.") {
+                available = null
+                val build = withContext(Dispatchers.IO) { findPrivateBuild(credential, identity.version) }
+                available = build
+                status = if (build == null) "No newer signed private build is available." else "Build ${build.version} is available."
+            }
+        }) { Text("Check for updates") }
+        available?.let { candidate ->
+            OutlinedButton(enabled = !busy, onClick = {
+                val credential = token.trim()
+                withUpdateWork("Couldn’t download the update. Check your connection and try again.") {
+                    pending = false
+                    withContext(Dispatchers.IO) {
+                        val zip = File.createTempFile("update-", ".zip", app.cacheDir)
+                        try {
+                            downloadPrivateBuild(credential, candidate, zip)
+                            prepareUpdate(app, identity, candidate.version) { zip.inputStream() }
+                        } finally {
+                            zip.delete()
+                        }
+                    }
+                    pending = true
+                    openInstaller()
+                }
+            }) { Text("Download & install") }
+        }
+        if (busy) Caption("Working on the update…")
         OutlinedButton(onClick = {
             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BUILDS_URL))) }
                 .onFailure { status = "Couldn’t open the browser." }
@@ -138,13 +199,18 @@ private fun PackageInfo.identity(): BuildIdentity {
 private class UpdateRejected(message: String) : IOException(message)
 
 @Suppress("DEPRECATION")
-private fun prepareUpdate(context: Context, uri: Uri, installed: BuildIdentity) {
+private fun prepareUpdate(
+    context: Context,
+    installed: BuildIdentity,
+    expectedVersion: Long? = null,
+    open: () -> InputStream?,
+) {
     val directory = File(context.cacheDir, "updates")
     directory.mkdirs()
     val staged = File(directory, "FitGoblin.apk")
     val temporary = File.createTempFile("incoming-", ".apk", directory)
     try {
-        context.contentResolver.openInputStream(uri)?.use { raw ->
+        open()?.use { raw ->
             val input = BufferedInputStream(raw)
             input.mark(4)
             val zip = input.read() == 'P'.code && input.read() == 'K'.code
@@ -152,7 +218,7 @@ private fun prepareUpdate(context: Context, uri: Uri, installed: BuildIdentity) 
             if (zip) {
                 // APKs are ZIPs too. A GitHub artifact wraps the APK as a top-level entry.
                 if (!extractArtifact(input, temporary)) {
-                    context.contentResolver.openInputStream(uri)?.use { copyApk(it, temporary) }
+                    open()?.use { copyApk(it, temporary) }
                         ?: throw IOException("Missing APK")
                 }
             } else {
@@ -162,7 +228,11 @@ private fun prepareUpdate(context: Context, uri: Uri, installed: BuildIdentity) 
 
         val archive = context.packageManager.getPackageArchiveInfo(temporary.path, signatureFlags())
             ?: throw UpdateRejected("This file does not contain a readable Android APK.")
-        updateProblem(installed, archive.identity())?.let { throw UpdateRejected(it) }
+        val candidate = archive.identity()
+        updateProblem(installed, candidate)?.let { throw UpdateRejected(it) }
+        if (expectedVersion != null && candidate.version != expectedVersion) {
+            throw UpdateRejected("The downloaded APK does not match the listed build.")
+        }
         if (!temporary.renameTo(staged)) throw IOException("Cannot stage APK")
     } finally {
         temporary.delete()

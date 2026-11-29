@@ -42,8 +42,10 @@ In **Log → Food, Sleep & Measurements**, enter calories and optional protein, 
 
 ## Private Android updates
 
-Open **Profile → App updates → Open private builds**, sign in to GitHub in your browser, and download the newest **FitGoblin-update** artifact. Return to FitGoblin and select the ZIP or its APK. Android may ask you to allow installs from FitGoblin, then asks you to confirm the update.
+Open **Profile → App updates**, enter a fine-grained GitHub personal access token scoped to `RobinV87/fitgoblin` with **Actions: Read-only**, then tap **Check for updates**. If a newer signed build is available, tap **Download & install**. Android may ask you to allow installs from FitGoblin, then asks you to confirm the update.
+
+FitGoblin holds the token in memory while the updater screen is open. It sends the token to GitHub’s API and follows the update download redirect without credentials. Only the update controls use the internet. From **Open private builds**, you can also download a ZIP in your signed-in browser and use **Select APK or ZIP**.
 
 The repository owner can enable repeatable signing by setting the private GitHub Actions secret `FITGOBLIN_ANDROID_KEYSTORE_BASE64` to a base64-encoded copy of a dedicated Android debug keystore. It must use the standard debug alias `androiddebugkey` and store/key password `android`. Keep a private backup of that keystore and use it for all future updates. For local builds, set `FITGOBLIN_UPDATE_KEYSTORE` to the path of the same keystore. CI assigns increasing build numbers from the workflow run number.
 
-GitHub build artifacts are private and require an authenticated browser session. An artifact named **FitGoblin-debug** uses the ephemeral runner key. Android only installs an update over a build signed with the same certificate. If your existing preview uses a different certificate, keep it installed while arranging to save or transfer its local records.
+GitHub build artifacts are private. The in-app check lists newer **FitGoblin-update-<build>** artifacts. An artifact named **FitGoblin-debug** uses the temporary runner key and is excluded from that check. Android only installs an update over a build signed with the same certificate. If your existing preview uses a different certificate, keep it installed while arranging to save or transfer its local records.
