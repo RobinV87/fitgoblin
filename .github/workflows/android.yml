@@ -1,0 +1,27 @@
+name: Android debug build
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build and run unit tests
+        run: ./gradlew :app:assembleDebug :app:testDebugUnitTest
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FitGoblin-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
