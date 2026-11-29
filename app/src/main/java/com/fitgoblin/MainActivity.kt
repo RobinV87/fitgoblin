@@ -122,7 +122,12 @@ private fun FitGoblinTabs(profile: UserProfile, records: Records, model: FitGobl
                     editorId = it.id
                 }
             }
-            composable(Tab.Progress.name) { ProgressScreen(profile, records.copy(weights = visibleWeights)) { openTab(Tab.Habits) } }
+            composable(Tab.Progress.name) {
+                ProgressScreen(profile, records.copy(weights = visibleWeights)) { metric ->
+                    val trainingMetrics = setOf(StatMetric.Activity, StatMetric.Cycling, StatMetric.Lifting, StatMetric.Walking, StatMetric.Steps)
+                    openTab(if (metric in trainingMetrics) Tab.Training else Tab.Habits)
+                }
+            }
             composable(Tab.Achievements.name) { AchievementsScreen() }
             composable(Tab.Profile.name) {
                 ProfileForm(profile, saving, Modifier.padding(horizontal = 12.dp)) { updated, _, done ->
@@ -157,7 +162,7 @@ private fun FitGoblinNavigation(route: String?, navigate: (Tab) -> Unit) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Icon(tab.icon, null, tint = tint)
-                        Text(tab.title, color = tint, style = labelStyle, textAlign = TextAlign.Center)
+                        Text(tab.title, color = tint, style = labelStyle, textAlign = TextAlign.Center, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                 }
             }

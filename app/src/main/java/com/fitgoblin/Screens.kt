@@ -149,11 +149,11 @@ internal fun LogScreen(
     }
     if (date != today) TextButton(onClick = { day = today.toEpochDay() }) { Text("Back to today") }
     DailyTracking(day, records, model, saving, training)
-    if (!training) HealthTracking(day, records.health, model, saving)
+    HealthTracking(day, records.health, model, saving, training)
     val history = if (training) {
-        records.activities.map { it.day }
+        records.activities.map { it.day } + records.health.filter { it.kind == HealthKind.Steps }.map { it.day }
     } else {
-        weights.map { it.day } + records.water.map { it.day } + records.health.map { it.day }
+        weights.map { it.day } + records.water.map { it.day } + records.health.filter { it.kind != HealthKind.Steps }.map { it.day }
     }
     val historyDays = history.distinct().sortedDescending()
     if (historyDays.isNotEmpty()) {

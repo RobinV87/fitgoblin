@@ -2,6 +2,8 @@ package com.fitgoblin
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
@@ -26,11 +28,18 @@ import java.time.format.FormatStyle
 import kotlin.math.abs
 
 @Composable
-internal fun ProgressScreen(profile: UserProfile, records: Records, openLog: () -> Unit) = Screen {
+internal fun ProgressScreen(profile: UserProfile, records: Records, openLog: (StatMetric) -> Unit) = Screen {
     var range by rememberSaveable { mutableStateOf(StatRange.Month) }
     var selection by rememberSaveable { mutableStateOf(StatMetric.Weight) }
     val metric = if (!profile.trackWeight && selection == StatMetric.Weight) StatMetric.Water else selection
-    val available = StatMetric.entries.filter { profile.trackWeight || it != StatMetric.Weight }
+    val groups = linkedMapOf(
+        "Body" to listOf(StatMetric.Weight, StatMetric.Waist, StatMetric.Chest, StatMetric.Hips, StatMetric.UpperArm, StatMetric.Thigh, StatMetric.BodyFat),
+        "Habits" to listOf(StatMetric.Water, StatMetric.Sleep),
+        "Nutrition" to listOf(StatMetric.Energy, StatMetric.Protein, StatMetric.Carbs, StatMetric.Fat),
+        "Training" to listOf(StatMetric.Activity, StatMetric.Cycling, StatMetric.Lifting, StatMetric.Walking, StatMetric.Steps),
+    )
+    val activeGroup = groups.entries.first { metric in it.value }
+    val available = activeGroup.value.filter { profile.trackWeight || it != StatMetric.Weight }
     val today = LocalDate.now()
     val end = today.toEpochDay()
     val rangeStart = range.start(today)
@@ -44,9 +53,22 @@ internal fun ProgressScreen(profile: UserProfile, records: Records, openLog: () 
         formatStat(shown, unit)
     }
     Heading(Icons.Rounded.BarChart, "Progress", large = true, tint = Ink)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        StatPicker(range, StatRange.entries, { it.label }, { range = it }, Modifier.weight(1f))
-        StatPicker(metric, available, { it.label }, { selection = it }, Modifier.weight(1f))
+    StatPicker(range, StatRange.entries, { it.label }, { range = it }, Modifier.fillMaxWidth())
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        groups.forEach { (name, metrics) ->
+            FilterChip(
+                selected = activeGroup.key == name,
+                onClick = {
+                    selection = metrics.first { profile.trackWeight || it != StatMetric.Weight }
+                },
+                label = { Text(name) },
+            )
+        }
+    }
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        available.forEach { item ->
+            FilterChip(selected = metric == item, onClick = { selection = item }, label = { Text(item.label) })
+        }
     }
 
     Panel(Modifier.fillMaxWidth()) {
@@ -54,7 +76,9 @@ internal fun ProgressScreen(profile: UserProfile, records: Records, openLog: () 
         Heading(Icons.Rounded.BarChart, metric.label, tint = tint)
         if (days.isEmpty()) {
             Caption("No ${metric.label.lowercase()} data in this range.")
-            TextButton(onClick = openLog) { Text("Open Habits") }
+            TextButton(onClick = { openLog(metric) }) {
+                Text(if (activeGroup.key == "Training") "Open Training" else "Open Habits")
+            }
         } else {
             val latest = days.last().value
             val change = latest - days.first().value
@@ -68,16 +92,72 @@ internal fun ProgressScreen(profile: UserProfile, records: Records, openLog: () 
                 StatSummary("Lowest reading", display(days.minOf { it.value }))
             }
             StatSummary("Highest ${if (metric.total) "day" else "reading"}", display(days.maxOf { it.value }))
+            if (rangeStart != null) {
+                val periodLength = end - start + 1
+                val previous = allDays.filter { it.day in (start - periodLength) until start }
+                if (previous.isNotEmpty()) {
+                    val prior = if (metric.total) previous.sumOf { it.value } else previous.last().value
+                    val current = if (metric.total) days.sumOf { it.value } else latest
+                    val difference = current - prior
+                    StatSummary("Previous period", display(prior))
+                    StatSummary("Change vs previous", (if (difference > 0) "+" else if (difference < 0) "−" else "") + display(abs(difference)))
+                    if (metric.total) Caption("Comparison uses recorded entries only.")
+                }
+            }
             StatSummary("Days logged", "${days.size}")
             StatSummary(if (metric in listOf(StatMetric.Activity, StatMetric.Cycling, StatMetric.Lifting, StatMetric.Walking)) "Sessions" else "Entries",
                 "${days.sumOf { it.entries.toLong() }}")
             if (metric in listOf(StatMetric.Protein, StatMetric.Carbs, StatMetric.Fat)) {
                 Caption("Totals include the macro values entered for food.")
             }
+            if (days.any { it.incomplete }) {
+                Caption("Some food entries have no value for this macro. Totals are partial.")
+            }
             if (charts.any { it.start != it.end }) {
                 Caption(if (metric.total) "Each bar shows a period total." else "Each point shows the average of daily readings in its period.")
             }
             key(metric, range) { HistoryChart(charts, metric.total, tint, display) }
+        }
+    }
+    if (rangeStart != null && days.isNotEmpty()) {
+        val periodLength = end - start + 1
+        val previousStart = start - periodLength
+        val previousEnd = start - 1
+        val previous = allDays.filter { it.day in previousStart..previousEnd }
+        if (previous.isNotEmpty()) {
+            val earlierChart = remember(previous, previousStart, previousEnd, metric) {
+                statBuckets(previous, previousStart, previousEnd, metric.total)
+            }
+            Panel(Modifier.fillMaxWidth()) {
+                Heading(Icons.Rounded.BarChart, "Previous period")
+                Caption("Chart scales adjust to each period.")
+                key(metric, range, "previous") {
+                    HistoryChart(earlierChart, metric.total, if (metric == StatMetric.Water) Blue else Ember, display)
+                }
+            }
+        }
+    }
+    val related = available.filter { it != metric }
+    if (related.isNotEmpty()) {
+        Panel(Modifier.fillMaxWidth()) {
+            Heading(Icons.Rounded.BarChart, "${activeGroup.key} overview")
+            Caption("Select a metric to see its graph.")
+            related.forEach { item ->
+                val series = remember(records, start, end, item) {
+                    statDays(records, item).filter { it.day in start..end }
+                }
+                val itemUnit = if (item == StatMetric.Weight && profile.imperial) "lb" else item.unit
+                val value = if (series.isEmpty()) {
+                    "No entries"
+                } else {
+                    val amount = if (item.total) series.sumOf { it.value } else series.last().value
+                    formatStat(if (item == StatMetric.Weight) displayWeight(amount, profile.imperial) else amount, itemUnit)
+                }
+                TextButton(onClick = { selection = item }, modifier = Modifier.fillMaxWidth()) {
+                    Text(item.label, modifier = Modifier.weight(1f))
+                    Text(value, fontWeight = FontWeight.SemiBold)
+                }
+            }
         }
     }
     if (metric == StatMetric.Activity) {
