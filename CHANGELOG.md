@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Split habits and training into separate navigation tabs with their own histories.
+
 - Added public release update checks and signed release publishing.
 
 - Added in-app checks and downloads for signed private GitHub builds.

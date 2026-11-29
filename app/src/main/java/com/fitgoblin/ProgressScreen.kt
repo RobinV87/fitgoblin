@@ -54,7 +54,7 @@ internal fun ProgressScreen(profile: UserProfile, records: Records, openLog: () 
         Heading(Icons.Rounded.BarChart, metric.label, tint = tint)
         if (days.isEmpty()) {
             Caption("No ${metric.label.lowercase()} data in this range.")
-            TextButton(onClick = openLog) { Text("Open Daily Log") }
+            TextButton(onClick = openLog) { Text("Open Habits") }
         } else {
             val latest = days.last().value
             val change = latest - days.first().value

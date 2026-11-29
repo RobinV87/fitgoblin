@@ -28,7 +28,8 @@ internal fun HomeScreen(
     water: List<WaterEntry>,
     activities: List<ActivityEntry>,
     add: () -> Unit,
-    openLog: () -> Unit,
+    openHabits: () -> Unit,
+    openTraining: () -> Unit,
 ) = Screen {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Image(
@@ -69,7 +70,10 @@ internal fun HomeScreen(
                 Caption("${activitiesToday.sumOf { it.minutes.toLong() }} min", Ink)
             }
         }
-        TextButton(onClick = openLog) { Text("Log water or activity") }
+        Row {
+            TextButton(onClick = openHabits) { Text("Open habits") }
+            TextButton(onClick = openTraining) { Text("Open training") }
+        }
     }
     if (profile.trackWeight) {
         val unit = if (profile.imperial) "lb" else "kg"
@@ -105,10 +109,11 @@ internal fun LogScreen(
     records: Records,
     model: FitGoblinViewModel,
     saving: Boolean,
+    training: Boolean,
     add: (Long) -> Unit,
     edit: (WeightEntry) -> Unit,
 ) = Screen {
-    Heading(Icons.Rounded.CalendarMonth, "Daily Log", large = true, tint = Ink)
+    Heading(Icons.Rounded.CalendarMonth, if (training) "Training" else "Habits", large = true, tint = Ink)
     val today = LocalDate.now()
     var day by rememberSaveable { mutableLongStateOf(today.toEpochDay()) }
     val date = LocalDate.ofEpochDay(day)
@@ -118,7 +123,7 @@ internal fun LogScreen(
             else date.format(DateTimeFormatter.ofPattern("EEE, MMM d, uuuu")))
         IconButton(onClick = { day++ }, enabled = date < today) { Icon(Icons.Rounded.ChevronRight, "Next day") }
     }
-    if (profile.trackWeight) {
+    if (!training && profile.trackWeight) {
         val matching = weights.filter { it.day == day }
         Panel(Modifier.fillMaxWidth()) {
             Heading(Icons.Rounded.Scale, "Weight")
@@ -139,18 +144,22 @@ internal fun LogScreen(
             }
             Button(onClick = { add(day) }) { Text("Log weight") }
         }
-    } else {
+    } else if (!training) {
         Panel(Modifier.fillMaxWidth()) { Caption("Weight tracking is off. You can turn it on in Profile.") }
     }
     if (date != today) TextButton(onClick = { day = today.toEpochDay() }) { Text("Back to today") }
-    DailyTracking(day, records, model, saving)
-    HealthTracking(day, records.health, model, saving)
-    val history = (weights.map { it.day } + records.water.map { it.day } + records.activities.map { it.day } + records.health.map { it.day })
-        .distinct().sortedDescending()
-    if (history.isNotEmpty()) {
+    DailyTracking(day, records, model, saving, training)
+    if (!training) HealthTracking(day, records.health, model, saving)
+    val history = if (training) {
+        records.activities.map { it.day }
+    } else {
+        weights.map { it.day } + records.water.map { it.day } + records.health.map { it.day }
+    }
+    val historyDays = history.distinct().sortedDescending()
+    if (historyDays.isNotEmpty()) {
         Panel(Modifier.fillMaxWidth()) {
-            Heading(Icons.Rounded.History, "Log History")
-            history.forEach { recordedDay ->
+            Heading(Icons.Rounded.History, if (training) "Training History" else "Habits History")
+            historyDays.forEach { recordedDay ->
                 TextButton(onClick = { day = recordedDay }, modifier = Modifier.fillMaxWidth()) {
                     Text(LocalDate.ofEpochDay(recordedDay).format(DateTimeFormatter.ofPattern("EEE, MMM d, uuuu")))
                 }

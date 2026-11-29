@@ -42,7 +42,8 @@ class MainActivity : ComponentActivity() {
 
 private enum class Tab(val title: String, val icon: ImageVector) {
     Home("Home", Icons.Rounded.Home),
-    Log("Log", Icons.Rounded.Restaurant),
+    Habits("Habits", Icons.Rounded.CheckCircleOutline),
+    Training("Training", Icons.Rounded.FitnessCenter),
     Progress("Progress", Icons.Rounded.BarChart),
     Achievements("Achievements", Icons.Rounded.EmojiEvents),
     Profile("Profile", Icons.Rounded.PersonOutline),
@@ -104,15 +105,24 @@ private fun FitGoblinTabs(profile: UserProfile, records: Records, model: FitGobl
     ) { padding ->
         NavHost(nav, startDestination = Tab.Home.name, modifier = Modifier.padding(padding)) {
             composable(Tab.Home.name) {
-                HomeScreen(profile, visibleWeights, records.water, records.activities, addWeight) { openTab(Tab.Log) }
+                HomeScreen(
+                    profile, visibleWeights, records.water, records.activities, addWeight,
+                    openHabits = { openTab(Tab.Habits) }, openTraining = { openTab(Tab.Training) },
+                )
             }
-            composable(Tab.Log.name) {
-                LogScreen(profile, visibleWeights, records, model, saving, addOnDay) {
+            composable(Tab.Habits.name) {
+                LogScreen(profile, visibleWeights, records, model, saving, training = false, addOnDay) {
                     editorRevision = weightRevision
                     editorId = it.id
                 }
             }
-            composable(Tab.Progress.name) { ProgressScreen(profile, records.copy(weights = visibleWeights)) { openTab(Tab.Log) } }
+            composable(Tab.Training.name) {
+                LogScreen(profile, visibleWeights, records, model, saving, training = true, addOnDay) {
+                    editorRevision = weightRevision
+                    editorId = it.id
+                }
+            }
+            composable(Tab.Progress.name) { ProgressScreen(profile, records.copy(weights = visibleWeights)) { openTab(Tab.Habits) } }
             composable(Tab.Achievements.name) { AchievementsScreen() }
             composable(Tab.Profile.name) {
                 ProfileForm(profile, saving, Modifier.padding(horizontal = 12.dp)) { updated, _, done ->
