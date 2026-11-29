@@ -7,6 +7,8 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -15,6 +17,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -88,25 +92,11 @@ private fun FitGoblinTabs(profile: UserProfile, weights: List<WeightEntry>, mode
     Scaffold(
         containerColor = Charcoal,
         bottomBar = {
-            HorizontalDivider(color = Border)
-            NavigationBar(containerColor = SurfaceDark) {
-                Tab.entries.forEach { tab ->
-                    NavigationBarItem(
-                        selected = destination?.destination?.route == tab.name,
-                        onClick = {
-                            nav.navigate(tab.name) {
-                                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(tab.icon, contentDescription = null) },
-                        label = { Text(tab.title, style = MaterialTheme.typography.labelSmall, maxLines = 1) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Ember, selectedTextColor = Ember,
-                            indicatorColor = Raised, unselectedIconColor = Muted, unselectedTextColor = Muted,
-                        ),
-                    )
+            FitGoblinNavigation(destination?.destination?.route) { tab ->
+                nav.navigate(tab.name) {
+                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                    restoreState = true
                 }
             }
         },
@@ -133,6 +123,32 @@ private fun FitGoblinTabs(profile: UserProfile, weights: List<WeightEntry>, mode
             profile, editing, editorDay, saving, dismiss = { editorId = null },
             save = model::saveWeight, delete = model::deleteWeight,
         )
+    }
+}
+
+@Composable
+private fun FitGoblinNavigation(route: String?, navigate: (Tab) -> Unit) {
+    Surface(color = SurfaceDark) {
+        Column(Modifier.windowInsetsPadding(WindowInsets.navigationBars)) {
+            HorizontalDivider(color = Border)
+            Row(Modifier.fillMaxWidth().selectableGroup()) {
+                Tab.entries.forEach { tab ->
+                    val selected = route == tab.name
+                    val tint = if (selected) Ember else Muted
+                    Column(
+                        Modifier.weight(1f).heightIn(min = 62.dp)
+                            .selectable(selected, role = Role.Tab, onClick = { navigate(tab) })
+                            .padding(horizontal = 2.dp, vertical = 7.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Icon(tab.icon, null, tint = tint)
+                        Text(tab.title, color = tint, style = MaterialTheme.typography.labelSmall,
+                            textAlign = TextAlign.Center)
+                    }
+                }
+            }
+        }
     }
 }
 

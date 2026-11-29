@@ -51,13 +51,13 @@ internal fun HomeScreen(profile: UserProfile, weights: List<WeightEntry>, add: (
         val weekly = averageForWeek(weights, LocalDate.now())
         val change = if (weights.size >= 2 && current != null && baseline != null) current - baseline else null
         val changeText = change?.let { (if (it > 0) "+" else "") + formatWeight(it, profile.imperial) }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             Metric(Icons.Rounded.Scale, current?.let { "${formatWeight(it, profile.imperial)} $unit" } ?: "—",
-                "Current weight", Modifier.weight(1f))
+                "Current weight", Modifier.weight(1f).fillMaxHeight())
             Metric(Icons.Rounded.Timeline, weekly?.let { "${formatWeight(it, profile.imperial)} $unit" } ?: "—",
-                "7-day average", Modifier.weight(1f), Gold)
+                "7-day average", Modifier.weight(1f).fillMaxHeight(), Gold)
             Metric(Icons.Rounded.SwapVert, changeText?.let { "$it $unit" } ?: "—",
-                "Weight change", Modifier.weight(1f))
+                "Weight change", Modifier.weight(1f).fillMaxHeight())
         }
         TrendChart(weights.filter { it.day >= LocalDate.now().minusWeeks(7).toEpochDay() }, profile)
         Button(onClick = add, modifier = Modifier.fillMaxWidth()) {
