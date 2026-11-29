@@ -10,7 +10,12 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
-internal data class Records(val profile: UserProfile?, val weights: List<WeightEntry>)
+internal data class Records(
+    val profile: UserProfile?,
+    val weights: List<WeightEntry>,
+    val water: List<WaterEntry>,
+    val activities: List<ActivityEntry>,
+)
 
 internal class FitGoblinViewModel(
     application: Application,
@@ -21,13 +26,35 @@ internal class FitGoblinViewModel(
     private val readKey = MutableStateFlow(0)
     @OptIn(ExperimentalCoroutinesApi::class)
     val records = readKey.flatMapLatest {
-        combine(dao.profile(), dao.weights()) { profile, weights -> Result.success(Records(profile, weights)) }
+        combine(dao.profile(), dao.weights(), dao.water(), dao.activities()) { profile, weights, water, activities ->
+            Result.success(Records(profile, weights, water, activities))
+        }
             .catch { emit(Result.failure(it)) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     private val _saving = MutableStateFlow(false)
     val saving = _saving.asStateFlow()
     val weightRevision = state.getStateFlow("weightRevision", 0L)
+
+    val dailyRevision = state.getStateFlow("dailyRevision", 0L)
+
+    fun saveWater(entry: WaterEntry, completed: (Boolean) -> Unit) =
+        writeDaily(completed) { dao.saveWater(entry) }
+
+    fun deleteWater(entry: WaterEntry, completed: (Boolean) -> Unit) =
+        writeDaily(completed) { dao.deleteWater(entry) }
+
+    fun saveActivity(entry: ActivityEntry, completed: (Boolean) -> Unit) =
+        writeDaily(completed) { dao.saveActivity(entry) }
+
+    fun deleteActivity(entry: ActivityEntry, completed: (Boolean) -> Unit) =
+        writeDaily(completed) { dao.deleteActivity(entry) }
+
+    private fun writeDaily(completed: (Boolean) -> Unit, action: suspend () -> Unit) =
+        write({ success ->
+            if (success) state["dailyRevision"] = dailyRevision.value + 1
+            completed(success)
+        }, action)
 
     fun retry() { readKey.value++ }
 

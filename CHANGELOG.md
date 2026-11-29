@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased — Android foundation
+## Unreleased
+
+- Added offline water tracking with quick adds, custom amounts, and daily totals.
+- Added cycling, weight lifting, and walking logs with duration, notes, editing, and deletion.
+- Added a Room migration that preserves existing profiles and weigh-ins.
+
 - Added the Kotlin and Compose Android app, Gradle wrapper and custom fantasy theme.
 - Added onboarding, profile settings, five-tab navigation and illustrated Home, Log and Progress screens.
 - Added Room-backed weigh-ins with notes, historical dates, editing, deletion, unit conversion and trends.

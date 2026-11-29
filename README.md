@@ -5,7 +5,7 @@
 FitGoblin is a native Android, offline-first health and habit companion for adults who enjoy RPG progression. Track weight, nutrition, hydration, activity and recovery; earn progress through sustainable actions, not restrictive eating or rapid weight loss.
 
 ## Status
-Milestone 1 introduces the Android app foundation, with local onboarding, weight tracking, Home, Daily Log, Progress, Achievements and Profile. Daily nutrition, hydration, movement, recovery and RPG rewards are planned in later milestones.
+Milestone 1 introduces the Android app foundation, with local onboarding, weight tracking, Home, Daily Log, Progress, Achievements and Profile. Daily Log also tracks water intake, cycling, weight lifting, and walking. Nutrition, recovery, and RPG rewards are planned in later milestones.
 
 ## Technology
 Kotlin, Jetpack Compose, Navigation Compose and Room. Optional Android Health Connect and food barcode lookup in later milestones. No mandatory accounts, servers or subscriptions.
@@ -29,6 +29,8 @@ Use JDK 17 or 21, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_H
 The first command writes the debug APK to `app/build/outputs/apk/debug/app-debug.apk`. The second runs the Room persistence test on a connected device or emulator. Pull request builds also provide a `FitGoblin-debug` artifact in GitHub Actions.
 
 To try weight tracking, finish onboarding and select **Log weight** on Home. In **Log**, use the arrows to browse dates and the edit icon to update or delete an entry. **Progress** shows the weight trend by range. **Profile** lets you change units, a target weight, and weight tracking visibility.
+
+In **Log**, use the water quick-add buttons or enter a custom amount in mL. Use **Log activity** to select cycling, weight lifting, or walking and enter the duration and optional notes. Browse older entries with the date arrows or **Log History**.
 
 ## Privacy and health
 Personal health data stays local by default. Optional integrations must be explicitly enabled. FitGoblin is not a medical diagnostic tool; estimates and game attributes are not clinical measurements. No real health data or signing secrets belong in Git.

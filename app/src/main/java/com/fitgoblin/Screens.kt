@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,7 +22,14 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 @Composable
-internal fun HomeScreen(profile: UserProfile, weights: List<WeightEntry>, add: () -> Unit) = Screen {
+internal fun HomeScreen(
+    profile: UserProfile,
+    weights: List<WeightEntry>,
+    water: List<WaterEntry>,
+    activities: List<ActivityEntry>,
+    add: () -> Unit,
+    openLog: () -> Unit,
+) = Screen {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Image(
             painterResource(R.drawable.goblin_portrait), null,
@@ -45,6 +53,23 @@ internal fun HomeScreen(profile: UserProfile, weights: List<WeightEntry>, add: (
             Box(Modifier.weight(1f)) { Meter(0f) }
             Caption("0 / 100 XP", Ink)
         }
+    }
+    val today = LocalDate.now().toEpochDay()
+    val waterToday = water.filter { it.day == today }
+    val activitiesToday = activities.filter { it.day == today }
+    Panel(Modifier.fillMaxWidth()) {
+        Heading(Icons.Rounded.CalendarMonth, "Today’s Log")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f)) {
+                Heading(Icons.Rounded.WaterDrop, "Water", tint = Blue)
+                Caption("${waterToday.sumOf { it.milliliters.toLong() }} mL", Ink)
+            }
+            Column(Modifier.weight(1f)) {
+                Heading(Icons.AutoMirrored.Rounded.DirectionsWalk, "Activity")
+                Caption("${activitiesToday.sumOf { it.minutes.toLong() }} min", Ink)
+            }
+        }
+        TextButton(onClick = openLog) { Text("Log water or activity") }
     }
     if (profile.trackWeight) {
         val unit = if (profile.imperial) "lb" else "kg"
@@ -74,7 +99,15 @@ internal fun HomeScreen(profile: UserProfile, weights: List<WeightEntry>, add: (
 }
 
 @Composable
-internal fun LogScreen(profile: UserProfile, weights: List<WeightEntry>, add: (Long) -> Unit, edit: (WeightEntry) -> Unit) = Screen {
+internal fun LogScreen(
+    profile: UserProfile,
+    weights: List<WeightEntry>,
+    records: Records,
+    model: FitGoblinViewModel,
+    saving: Boolean,
+    add: (Long) -> Unit,
+    edit: (WeightEntry) -> Unit,
+) = Screen {
     Heading(Icons.Rounded.CalendarMonth, "Daily Log", large = true, tint = Ink)
     val today = LocalDate.now()
     var day by rememberSaveable { mutableLongStateOf(today.toEpochDay()) }
@@ -106,20 +139,22 @@ internal fun LogScreen(profile: UserProfile, weights: List<WeightEntry>, add: (L
             }
             Button(onClick = { add(day) }) { Text("Log weight") }
         }
-        if (date != today) TextButton(onClick = { day = today.toEpochDay() }) { Text("Back to today") }
-        val history = weights.map { it.day }.distinct()
-        if (history.isNotEmpty()) {
-            Panel(Modifier.fillMaxWidth()) {
-                Heading(Icons.Rounded.History, "Weigh-in History")
-                history.forEach { recordedDay ->
-                    TextButton(onClick = { day = recordedDay }, modifier = Modifier.fillMaxWidth()) {
-                        Text(LocalDate.ofEpochDay(recordedDay).format(DateTimeFormatter.ofPattern("EEE, MMM d, uuuu")))
-                    }
+    } else {
+        Panel(Modifier.fillMaxWidth()) { Caption("Weight tracking is off. You can turn it on in Profile.") }
+    }
+    if (date != today) TextButton(onClick = { day = today.toEpochDay() }) { Text("Back to today") }
+    DailyTracking(day, records, model, saving)
+    val history = (weights.map { it.day } + records.water.map { it.day } + records.activities.map { it.day })
+        .distinct().sortedDescending()
+    if (history.isNotEmpty()) {
+        Panel(Modifier.fillMaxWidth()) {
+            Heading(Icons.Rounded.History, "Log History")
+            history.forEach { recordedDay ->
+                TextButton(onClick = { day = recordedDay }, modifier = Modifier.fillMaxWidth()) {
+                    Text(LocalDate.ofEpochDay(recordedDay).format(DateTimeFormatter.ofPattern("EEE, MMM d, uuuu")))
                 }
             }
         }
-    } else {
-        Panel(Modifier.fillMaxWidth()) { Caption("Weight tracking is off. You can turn it on in Profile.") }
     }
 }
 

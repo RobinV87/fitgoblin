@@ -13,8 +13,8 @@ Milestones are implemented in order. Check off work after verification.
 
 ## Milestone 2 — Daily health tracking
 - [ ] Food diary, custom products, nutrition totals and saved meals.
-- [ ] Hydration quick adds and history.
-- [ ] Manual activity tracking.
+- [x] Water quick adds, custom amounts, and daily history.
+- [x] Manual activity tracking for cycling, weight lifting, and walking.
 - [ ] Daily log and journal.
 
 ## Milestone 3 — RPG progression

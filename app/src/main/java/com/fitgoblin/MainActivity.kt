@@ -69,13 +69,14 @@ private fun FitGoblin(model: FitGoblinViewModel = viewModel()) {
             records.profile == null -> ProfileForm(null, saving) { profile, weight, done ->
                 model.saveProfile(profile, weight?.let { newWeight(it) }, true, done)
             }
-            else -> FitGoblinTabs(records.profile, records.weights, model, saving)
+            else -> FitGoblinTabs(records.profile, records, model, saving)
         }
     }
 }
 
 @Composable
-private fun FitGoblinTabs(profile: UserProfile, weights: List<WeightEntry>, model: FitGoblinViewModel, saving: Boolean) {
+private fun FitGoblinTabs(profile: UserProfile, records: Records, model: FitGoblinViewModel, saving: Boolean) {
+    val weights = records.weights
     val nav = rememberNavController()
     val destination by nav.currentBackStackEntryAsState()
     val weightRevision by model.weightRevision.collectAsStateWithLifecycle()
@@ -90,22 +91,23 @@ private fun FitGoblinTabs(profile: UserProfile, weights: List<WeightEntry>, mode
         editorId = 0L
     }
     val addWeight = { addOnDay(LocalDate.now().toEpochDay()) }
+    val openTab: (Tab) -> Unit = { tab ->
+        nav.navigate(tab.name) {
+            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
     Scaffold(
         containerColor = Charcoal,
-        bottomBar = {
-            FitGoblinNavigation(destination?.destination?.route) { tab ->
-                nav.navigate(tab.name) {
-                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                    launchSingleTop = true
-                    restoreState = true
-                }
-            }
-        },
+        bottomBar = { FitGoblinNavigation(destination?.destination?.route, openTab) },
     ) { padding ->
         NavHost(nav, startDestination = Tab.Home.name, modifier = Modifier.padding(padding)) {
-            composable(Tab.Home.name) { HomeScreen(profile, visibleWeights, addWeight) }
+            composable(Tab.Home.name) {
+                HomeScreen(profile, visibleWeights, records.water, records.activities, addWeight) { openTab(Tab.Log) }
+            }
             composable(Tab.Log.name) {
-                LogScreen(profile, visibleWeights, addOnDay) {
+                LogScreen(profile, visibleWeights, records, model, saving, addOnDay) {
                     editorRevision = weightRevision
                     editorId = it.id
                 }
