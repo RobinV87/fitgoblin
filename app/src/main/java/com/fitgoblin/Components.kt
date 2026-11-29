@@ -120,8 +120,10 @@ internal fun TrendChart(entries: List<WeightEntry>, profile: UserProfile, action
             val low = values.min() - .5
             val high = values.max() + .5
             val start = points.first().day
-            val span = (points.last().day - start).coerceAtLeast(1)
+            val end = points.last().day
+            val span = (end - start).coerceAtLeast(1)
             val unit = if (profile.imperial) "lb" else "kg"
+            val dayCount = if (points.size == 1) "1 day" else "${points.size} days"
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.height(110.dp), verticalArrangement = Arrangement.SpaceBetween) {
                     Caption(String.format("%.1f", high))
@@ -129,7 +131,7 @@ internal fun TrendChart(entries: List<WeightEntry>, profile: UserProfile, action
                     Caption(String.format("%.1f", low))
                 }
                 Canvas(Modifier.weight(1f).height(110.dp).semantics {
-                    contentDescription = "Weight chart. ${points.size} days. Latest ${formatWeight(points.last().kg, profile.imperial)} $unit."
+                    contentDescription = "Weight chart. $dayCount. Latest ${formatWeight(points.last().kg, profile.imperial)} $unit."
                 }) {
                     val padding = 5.dp.toPx()
                     val width = size.width - 2 * padding
@@ -159,7 +161,7 @@ internal fun TrendChart(entries: List<WeightEntry>, profile: UserProfile, action
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Caption(LocalDate.ofEpochDay(start).format(dates))
-                if (span > 1) Caption(LocalDate.ofEpochDay(points.last().day).format(dates))
+                if (end != start) Caption(LocalDate.ofEpochDay(end).format(dates))
                 Caption(unit)
             }
         }

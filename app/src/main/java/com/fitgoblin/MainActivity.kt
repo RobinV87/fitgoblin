@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -128,6 +129,7 @@ private fun FitGoblinTabs(profile: UserProfile, weights: List<WeightEntry>, mode
 
 @Composable
 private fun FitGoblinNavigation(route: String?, navigate: (Tab) -> Unit) {
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.sp)
     Surface(color = SurfaceDark) {
         Column(Modifier.windowInsetsPadding(WindowInsets.navigationBars)) {
             HorizontalDivider(color = Border)
@@ -143,8 +145,7 @@ private fun FitGoblinNavigation(route: String?, navigate: (Tab) -> Unit) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Icon(tab.icon, null, tint = tint)
-                        Text(tab.title, color = tint, style = MaterialTheme.typography.labelSmall,
-                            textAlign = TextAlign.Center)
+                        Text(tab.title, color = tint, style = labelStyle, textAlign = TextAlign.Center)
                     }
                 }
             }

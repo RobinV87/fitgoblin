@@ -48,7 +48,8 @@ internal fun HomeScreen(profile: UserProfile, weights: List<WeightEntry>, add: (
     }
     if (profile.trackWeight) {
         val unit = if (profile.imperial) "lb" else "kg"
-        val weekly = averageForWeek(weights, LocalDate.now())
+        val today = LocalDate.now()
+        val weekly = averageForWeek(weights, today)
         val change = if (weights.size >= 2 && current != null && baseline != null) current - baseline else null
         val changeText = change?.let { (if (it > 0) "+" else "") + formatWeight(it, profile.imperial) }
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -59,7 +60,7 @@ internal fun HomeScreen(profile: UserProfile, weights: List<WeightEntry>, add: (
             Metric(Icons.Rounded.SwapVert, changeText?.let { "$it $unit" } ?: "—",
                 "Weight change", Modifier.weight(1f).fillMaxHeight())
         }
-        TrendChart(weights.filter { it.day >= LocalDate.now().minusWeeks(7).toEpochDay() }, profile)
+        TrendChart(weights.filter { it.day in today.minusDays(48).toEpochDay()..today.toEpochDay() }, profile)
         Button(onClick = add, modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Rounded.Add, null)
             Spacer(Modifier.width(6.dp))

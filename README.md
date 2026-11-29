@@ -26,7 +26,7 @@ Use JDK 17 or 21, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_H
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-The first command writes the debug APK to `app/build/outputs/apk/debug/app-debug.apk`. The second runs the Room persistence test on a connected device or emulator.
+The first command writes the debug APK to `app/build/outputs/apk/debug/app-debug.apk`. The second runs the Room persistence test on a connected device or emulator. Pull request builds also provide a `FitGoblin-debug` artifact in GitHub Actions.
 
 To try weight tracking, finish onboarding and select **Log weight** on Home. In **Log**, use the arrows to browse dates and the edit icon to update or delete an entry. **Progress** shows the weight trend by range. **Profile** lets you change units, a target weight, and weight tracking visibility.
 

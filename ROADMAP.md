@@ -5,11 +5,11 @@ Milestones are implemented in order. Check off work after verification.
 ## Milestone 1 — Core foundation (next)
 - [x] Inspect repository and visual reference. Used the image supplied with the build request.
 - [x] Android Kotlin/Compose project and Gradle wrapper.
-- [ ] Custom theme, reusable design components and five-tab navigation.
-- [ ] Room persistence and initial schema.
-- [ ] Onboarding, dashboard and settings foundation.
-- [ ] Weight logging/edit/delete and trend chart.
-- [ ] Persistence and calculation tests; build and record results.
+- [x] Custom theme, reusable design components and five-tab navigation.
+- [x] Room persistence and initial schema.
+- [x] Onboarding, dashboard and settings foundation.
+- [x] Weight logging/edit/delete and trend chart.
+- [x] Persistence and calculation tests; build and record results.
 
 ## Milestone 2 — Daily health tracking
 - [ ] Food diary, custom products, nutrition totals and saved meals.
