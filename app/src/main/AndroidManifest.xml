@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:allowBackup="false" android:label="@string/app_name" android:theme="@style/Theme.FitGoblin">
+    <application android:allowBackup="false" android:icon="@drawable/goblin_portrait" android:label="@string/app_name" android:theme="@style/Theme.FitGoblin">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

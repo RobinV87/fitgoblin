@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.FitGoblin" parent="Theme.FitGoblin.Base">
+        <item name="android:windowSplashScreenBackground">#101012</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/goblin_portrait</item>
+    </style>
+</resources>
