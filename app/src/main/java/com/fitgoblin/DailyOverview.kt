@@ -35,7 +35,8 @@ internal val overviewGroups = linkedMapOf(
 
 @Composable
 internal fun DailyOverview(profile: UserProfile, records: Records, onMetric: (StatMetric, Long) -> Unit) {
-    val today = LocalDate.now().toEpochDay()
+    val now = rememberIntakeNow()
+    val today = now.toLocalDate().toEpochDay()
     var selectedDay by rememberSaveable { mutableLongStateOf(today) }
     val day = minOf(selectedDay, today)
     val date = LocalDate.ofEpochDay(day)
@@ -55,7 +56,7 @@ internal fun DailyOverview(profile: UserProfile, records: Records, onMetric: (St
     }
     Caption("Daily values · small graphs show the last 7 days")
     val targets = targetsForDay(profile, records.weights, day)
-    Caption("Intake colours use current profile settings. Target estimates are references.")
+    Caption("Today uses an example pace from 8am–10pm; past days use the daily reference. Meals and needs vary.")
     overviewGroups.forEach { (group, metrics) ->
         val visible = metrics.filter { profile.trackWeight || it != StatMetric.Weight }
         if (visible.isNotEmpty()) {
@@ -91,8 +92,8 @@ internal fun DailyOverview(profile: UserProfile, records: Records, onMetric: (St
                         StatMetric.Energy -> targets.calories
                         else -> null
                     }
-                    val band = if (value != null && target != null) intakeBand(value.value, target) else null
-                    DailyMetricRow(metric, shown, (day - 6..day).map { series[it]?.value }, tint, band) { onMetric(metric, day) }
+                    val comparison = if (value != null && target != null) intakeComparison(value.value, target, day, now) else null
+                    DailyMetricRow(metric, shown, (day - 6..day).map { series[it]?.value }, tint, comparison) { onMetric(metric, day) }
                 }
             }
         }
@@ -100,10 +101,10 @@ internal fun DailyOverview(profile: UserProfile, records: Records, onMetric: (St
 }
 
 @Composable
-private fun DailyMetricRow(metric: StatMetric, value: String, trend: List<Double?>, tint: Color, band: IntakeBand?, onClick: () -> Unit) {
+private fun DailyMetricRow(metric: StatMetric, value: String, trend: List<Double?>, tint: Color, comparison: IntakeComparison?, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            .semantics(mergeDescendants = true) { contentDescription = "${metric.label}, $value. ${band?.label.orEmpty()} Open metric details." }
+            .semantics(mergeDescendants = true) { contentDescription = "${metric.label}, $value. ${comparison?.label.orEmpty()} Open metric details." }
             .clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -111,9 +112,9 @@ private fun DailyMetricRow(metric: StatMetric, value: String, trend: List<Double
         Text(metric.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         SevenDayTrend(trend, tint, Modifier.width(58.dp).height(24.dp))
         Column(horizontalAlignment = Alignment.End, modifier = Modifier.widthIn(min = 80.dp)) {
-            Text(value, textAlign = TextAlign.End, color = band?.let(::bandColor) ?: Ink,
+            Text(value, textAlign = TextAlign.End, color = comparison?.band?.let(::bandColor) ?: Ink,
                 style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-            band?.let { Text(it.label, textAlign = TextAlign.End, color = bandColor(it), style = MaterialTheme.typography.labelSmall) }
+            comparison?.let { Text(it.label, textAlign = TextAlign.End, color = bandColor(it.band), style = MaterialTheme.typography.labelSmall) }
         }
     }
 }

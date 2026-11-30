@@ -23,6 +23,8 @@ The achievements screen derives its counts from the current local records, inclu
 The optional home-screen goblin journey derives its level and story stop from distinct past or present days with any saved record, at most one step per day. It uses existing records even when their display is hidden, so changing the visibility preference does not erase progress. Editing or deleting records can recalculate progress; missed days never subtract it. This simple display is not an XP ledger or clinical measure, requires no migration, and does not reward quantities or weight changes.
 
 ## Integration/privacy
+Today's food and water comparisons use an illustrative linear 8am–10pm local-time pace, refreshed while the screen is visible. Below 40% of that pace is red; 40–<65% is yellow; at least 65% is green unless the full-day reference is exceeded. Full-day overage thresholds remain in effect. Before 8am no low-pace status is shown, and past days and after 10pm use the full-day reference. This simple schedule is not personalised advice, and the full daily reference stays visible.
+
 Manual logging always available. Request optional Health Connect permissions only when enabled; source attribution and deduplication; graceful unavailable/denied states. Optional Open Food Facts lookup with local cache, verified servings, API and license review. No mandatory backend, accounts, hidden telemetry or automatic health uploads. Disable or exclude sensitive data from automatic Android backup until explicitly designed; user-controlled export and restore via Android document picker. Validate backup format before applying; support complete deletion including local photos and cached personal records.
 
 ## Quality
