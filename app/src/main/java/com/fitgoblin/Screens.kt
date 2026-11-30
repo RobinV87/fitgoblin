@@ -49,7 +49,7 @@ internal fun HomeScreen(
     val current = weights.firstOrNull()?.kg
     val baseline = weights.lastOrNull()?.kg
     GoblinHeader(profile.name, goalProgress(baseline, current, profile.goalKg), adventure.level)
-    val today = LocalDate.now().toEpochDay()
+    val today = rememberIntakeNow().toLocalDate().toEpochDay()
     val waterToday = water.filter { it.day == today }
     val activitiesToday = activities.filter { it.day == today }
     val foodsToday = health.filter { it.day == today && it.kind == HealthKind.Food }
@@ -59,7 +59,7 @@ internal fun HomeScreen(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
                 Heading(Icons.Rounded.WaterDrop, "Water", tint = Blue)
-                IntakeIndicator(waterToday.takeIf { it.isNotEmpty() }?.sumOf { it.milliliters.toLong() }?.toDouble(), intake.water, "mL")
+                IntakeIndicator(waterToday.takeIf { it.isNotEmpty() }?.sumOf { it.milliliters.toLong() }?.toDouble(), intake.water, "mL", today)
                 intake.waterSource?.let { Caption(it) }
             }
             Column(Modifier.weight(1f)) {
@@ -68,7 +68,7 @@ internal fun HomeScreen(
             }
         }
         Heading(Icons.Rounded.Restaurant, "Food", tint = Gold)
-        IntakeIndicator(foodsToday.takeIf { it.isNotEmpty() }?.sumOf { it.amount }, intake.calories, "kcal")
+        IntakeIndicator(foodsToday.takeIf { it.isNotEmpty() }?.sumOf { it.amount }, intake.calories, "kcal", today)
         intake.calorieSource?.let { Caption(it) }
         Row {
             TextButton(onClick = openHabits) { Text("Open habits") }
@@ -129,7 +129,7 @@ internal fun LogScreen(
     edit: (WeightEntry) -> Unit,
 ) = Screen {
     Heading(Icons.Rounded.CalendarMonth, if (training) "Training" else "Habits", large = true, tint = Ink)
-    val today = LocalDate.now()
+    val today = rememberIntakeNow().toLocalDate()
     var day by rememberSaveable { mutableLongStateOf(today.toEpochDay()) }
     val date = LocalDate.ofEpochDay(day)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Compare today's logged food and water with a labelled example daytime pace, while retaining daily targets and full-day comparisons for past dates.
 - Added a small goblin journey with levels and story stops based on distinct days with saved logs.
 - Added achievements based on saved weight check-ins, workouts and daily habits, including repeatable five-day badges.
 - Set the app version to 1.1 while keeping Android build numbers monotonic for updates.

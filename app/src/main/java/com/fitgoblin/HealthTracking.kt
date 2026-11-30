@@ -45,7 +45,7 @@ internal fun HealthTracking(day: Long, records: Records, model: FitGoblinViewMod
                 val target = records.profile?.let { targetsForDay(it, records.weights, day) }
                 IntakeIndicator(
                     amount = matching.takeIf { it.isNotEmpty() }?.sumOf { it.amount },
-                    target = target?.calories, unit = "kcal",
+                    target = target?.calories, unit = "kcal", day = day,
                 )
                 target?.calorieSource?.let { Caption(it) }
             } else if (matching.isEmpty()) Caption("No ${title.lowercase()} logged for this day.")
