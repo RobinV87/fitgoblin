@@ -27,6 +27,7 @@ Milestones are implemented in order. Check off work after verification.
 - [ ] Optional Health Connect with source deduplication.
 - [ ] Barcode scanner and optional Open Food Facts lookup.
 - [x] Manual sleep duration and body measurements.
+- [x] Adult profile-based intake references, adjustable targets, and BMI.
 - [x] Date-filtered progress charts and daily history for weight, movement, water, steps, sleep, food, and body measurements.
 - [ ] Weekly and monthly reports.
 - [ ] Validated backup/restore, CSV export and deletion.

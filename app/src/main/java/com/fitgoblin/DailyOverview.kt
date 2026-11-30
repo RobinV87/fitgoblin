@@ -54,11 +54,24 @@ internal fun DailyOverview(profile: UserProfile, records: Records, onMetric: (St
         }
     }
     Caption("Daily values · small graphs show the last 7 days")
+    val targets = targetsForDay(profile, records.weights, day)
+    Caption("Intake colours use current profile settings. Target estimates are references.")
     overviewGroups.forEach { (group, metrics) ->
         val visible = metrics.filter { profile.trackWeight || it != StatMetric.Weight }
         if (visible.isNotEmpty()) {
             Panel(Modifier.fillMaxWidth()) {
                 Text(group, style = MaterialTheme.typography.titleSmall, color = Ember, fontWeight = FontWeight.Bold)
+                if (group == "Body" && profile.trackWeight) {
+                    val weight = allSeries.getValue(StatMetric.Weight).filterKeys { it <= day }.maxByOrNull { it.key }?.value?.value
+                    val bmi = bodyMassIndex(weight, profile.heightCm)
+                    if (bmi != null) {
+                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Text("BMI", style = MaterialTheme.typography.bodyMedium)
+                            Text(formatStat(bmi, ""), fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
                 visible.forEach { metric ->
                     val series = allSeries.getValue(metric)
                     val value = series[day]
@@ -73,7 +86,13 @@ internal fun DailyOverview(profile: UserProfile, records: Records, onMetric: (St
                         "Training" -> Green
                         else -> Ember
                     }
-                    DailyMetricRow(metric, shown, (day - 6..day).map { series[it]?.value }, tint) { onMetric(metric, day) }
+                    val target = when (metric) {
+                        StatMetric.Water -> targets.water
+                        StatMetric.Energy -> targets.calories
+                        else -> null
+                    }
+                    val band = if (value != null && target != null) intakeBand(value.value, target) else null
+                    DailyMetricRow(metric, shown, (day - 6..day).map { series[it]?.value }, tint, band) { onMetric(metric, day) }
                 }
             }
         }
@@ -81,18 +100,21 @@ internal fun DailyOverview(profile: UserProfile, records: Records, onMetric: (St
 }
 
 @Composable
-private fun DailyMetricRow(metric: StatMetric, value: String, trend: List<Double?>, tint: Color, onClick: () -> Unit) {
+private fun DailyMetricRow(metric: StatMetric, value: String, trend: List<Double?>, tint: Color, band: IntakeBand?, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            .semantics(mergeDescendants = true) { contentDescription = "${metric.label}, $value. Open metric details." }
+            .semantics(mergeDescendants = true) { contentDescription = "${metric.label}, $value. ${band?.label.orEmpty()} Open metric details." }
             .clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(metric.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         SevenDayTrend(trend, tint, Modifier.width(58.dp).height(24.dp))
-        Text(value, Modifier.widthIn(min = 80.dp), textAlign = TextAlign.End,
-            style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        Column(horizontalAlignment = Alignment.End, modifier = Modifier.widthIn(min = 80.dp)) {
+            Text(value, textAlign = TextAlign.End, color = band?.let(::bandColor) ?: Ink,
+                style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            band?.let { Text(it.label, textAlign = TextAlign.End, color = bandColor(it), style = MaterialTheme.typography.labelSmall) }
+        }
     }
 }
 

@@ -19,8 +19,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.text.DecimalFormatSymbols
 
 @Composable
-internal fun HealthTracking(day: Long, entries: List<HealthEntry>, model: FitGoblinViewModel, saving: Boolean, training: Boolean) {
-    val today = entries.filter { it.day == day }
+internal fun HealthTracking(day: Long, records: Records, model: FitGoblinViewModel, saving: Boolean, training: Boolean) {
+    val today = records.health.filter { it.day == day }
     val revision by model.dailyRevision.collectAsStateWithLifecycle()
     var openedAt by rememberSaveable(day) { mutableLongStateOf(revision) }
     var editing by rememberSaveable(day) { mutableStateOf<Long?>(null) }
@@ -41,7 +41,14 @@ internal fun HealthTracking(day: Long, entries: List<HealthEntry>, model: FitGob
         val matching = today.filter { it.kind in kinds }
         Panel(Modifier.fillMaxWidth()) {
             Heading(Icons.Rounded.MonitorHeart, title)
-            if (matching.isEmpty()) Caption("No ${title.lowercase()} logged for this day.")
+            if (title == "Food") {
+                val target = records.profile?.let { targetsForDay(it, records.weights, day) }
+                IntakeIndicator(
+                    amount = matching.takeIf { it.isNotEmpty() }?.sumOf { it.amount },
+                    target = target?.calories, unit = "kcal",
+                )
+                target?.calorieSource?.let { Caption(it) }
+            } else if (matching.isEmpty()) Caption("No ${title.lowercase()} logged for this day.")
             matching.forEach { entry ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {

@@ -76,5 +76,5 @@ jobs:
           build=$((GITHUB_RUN_NUMBER + 3))
           mv app-debug.apk FitGoblin-Android.apk
           gh release create "android-build-$build" FitGoblin-Android.apk \
-            --target "$TARGET_SHA" --prerelease --title "FitGoblin Android build $build" \
+            --target "$TARGET_SHA" --prerelease --title "FitGoblin 1.1 · build $build" \
             --notes "FitGoblin Android preview."

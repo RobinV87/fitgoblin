@@ -40,6 +40,14 @@ Not yet selected by the repository owner. No open-source license is implied.
 
 In **Habits**, enter calories and optional protein, carbs, and fat for a named food, sleep duration, steps, or a body measurement. Body measurements include waist, chest, hips, upper arm, thigh, and body fat. Use **Progress → Daily overview** to browse the numbers logged each day. Tap a row for its detailed graph. Use **Metric detail** to choose a range, metric group, and metric, compare with the preceding period, tap a chart for a period value, or open **Show daily details** for individual days. Macro totals represent the values entered, and long chart ranges group days into periods.
 
+## Intake estimates and BMI
+
+In **Profile**, enter height, adult age, sex used for the calculation, and activity level. With a weight entry, FitGoblin estimates maintenance calories using Mifflin–St Jeor. BMI uses weight in kilograms divided by height in metres squared. It is shown as a number without a diagnosis or category.
+
+For water, the general adult drinks reference is 1,600 mL for the female reference and 2,000 mL for the male reference in moderate conditions. Water logs exclude other drinks, so this is an approximate comparison rather than a measure of hydration. Needs vary with climate, activity, health conditions, pregnancy, and medication. You can enter your own calorie and water targets in Profile. Targets can be cleared to return to the estimate.
+
+Colours compare the logged value with the current target. Red means below 80% or above 120%. Yellow means 80–<95% or >105–120%. Green means 95–105%. A day with no entries is shown as missing. Historical days use the current profile settings and the latest weight on or before that day.
+
 ## Private Android updates
 
 Open **Profile → App updates**, enter a fine-grained GitHub personal access token scoped to `RobinV87/fitgoblin` with **Actions: Read-only**, then tap **Check for updates**. If a newer signed build is available, tap **Download & install**. Android may ask you to allow installs from FitGoblin, then asks you to confirm the update.

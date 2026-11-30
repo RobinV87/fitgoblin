@@ -26,6 +26,12 @@ internal fun ProfileForm(
     var track by rememberSaveable { mutableStateOf(profile?.trackWeight ?: true) }
     var goal by rememberSaveable { mutableStateOf(profile?.goalKg?.let { formatWeight(it, imperial, 4) }.orEmpty()) }
     var initial by rememberSaveable { mutableStateOf("") }
+    var height by rememberSaveable { mutableStateOf(profile?.heightCm?.let { formatStat(it, "", false) }.orEmpty()) }
+    var age by rememberSaveable { mutableStateOf(profile?.ageYears?.toString().orEmpty()) }
+    var sex by rememberSaveable { mutableStateOf(profile?.estimateSex) }
+    var activity by rememberSaveable { mutableStateOf(profile?.activityLevel) }
+    var waterTarget by rememberSaveable { mutableStateOf(profile?.waterTargetMl?.toString().orEmpty()) }
+    var caloriesTarget by rememberSaveable { mutableStateOf(profile?.calorieTargetKcal?.toString().orEmpty()) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var success by rememberSaveable { mutableStateOf(false) }
     val locale = Locale.getDefault()
@@ -66,6 +72,42 @@ internal fun ProfileForm(
                     if (onboarding) WeightInput(initial, { initial = it }, "Starting weight ($unit) · optional")
                     WeightInput(goal, { goal = it; success = false }, "Target weight ($unit) · optional")
                 }
+                Text("Intake estimates", style = MaterialTheme.typography.titleMedium)
+                Caption("Optional. Enter adult profile details for a maintenance-calorie estimate and a general drinks reference.")
+                WeightInput(height, { height = it; success = false }, "Height (cm) · optional")
+                OutlinedTextField(age, { age = it; success = false }, label = { Text("Age in years · optional") },
+                    singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth())
+                Caption("Sex used by the estimate formula")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("female" to "Female", "male" to "Male").forEach { (value, label) ->
+                        FilterChip(selected = sex == value, onClick = {
+                            sex = if (sex == value) null else value
+                            success = false
+                        }, label = { Text(label) })
+                    }
+                }
+                Caption("Daily activity level")
+                listOf(
+                    "sedentary" to "Mostly sitting",
+                    "light" to "Lightly active",
+                    "moderate" to "Moderately active",
+                    "active" to "Very active",
+                ).forEach { (value, label) ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = activity == value, onClick = { activity = value; success = false })
+                        Text(label)
+                    }
+                }
+                OutlinedTextField(caloriesTarget, { caloriesTarget = it; success = false },
+                    label = { Text("Calorie target (kcal) · optional") }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(waterTarget, { waterTarget = it; success = false },
+                    label = { Text("Water target (mL) · optional") }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
+                Caption("Leave a target blank to use the estimate. Calories use the Mifflin–St Jeor maintenance equation. The general water reference is 1,600 mL or 2,000 mL of drinks in moderate conditions. Water logs exclude other drinks.")
+                Caption("Red is below 80% or above 120% of target. Yellow is 80–<95% or >105–120%. Green is 95–105%. These colours compare logged values with a reference, not a health diagnosis.")
+                Caption("Needs vary with health, medication, climate, activity, and pregnancy. Set your own targets when appropriate.")
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 if (success) Caption("Settings saved.", Green)
                 Button(onClick = {
@@ -76,12 +118,28 @@ internal fun ProfileForm(
                         parseWeight(goal, imperial, locale)
                     }
                     val starting = parseWeight(initial, imperial, locale)
+                    val heightValue = healthNumber(height)
+                    val ageValue = age.trim().toIntOrNull()
+                    val waterValue = waterTarget.trim().toIntOrNull()
+                    val caloriesValue = caloriesTarget.trim().toIntOrNull()
+                    val validTargets = (waterTarget.isBlank() || waterValue != null && waterValue in 1..100_000) &&
+                        (caloriesTarget.isBlank() || caloriesValue != null && caloriesValue in 1..100_000)
                     if (track && ((goal.isNotBlank() && target == null) || (initial.isNotBlank() && starting == null))) {
                         error = "Enter a valid positive weight or leave the field blank."
+                    } else if (height.isNotBlank() && (heightValue == null || heightValue !in 80.0..250.0)) {
+                        error = "Enter a height from 80 to 250 cm, or leave it blank."
+                    } else if (age.isNotBlank() && (ageValue == null || ageValue !in 18..120)) {
+                        error = "Enter an adult age from 18 to 120, or leave it blank."
+                    } else if (!validTargets) {
+                        error = "Enter positive whole-number targets or leave them blank."
                     } else {
                         error = null
-                        save(UserProfile(name = name.trim().ifBlank { "Adventurer" }, imperial = imperial,
-                            trackWeight = track, goalKg = if (track) target else profile?.goalKg),
+                        save((profile ?: UserProfile(name = "Adventurer")).copy(
+                            name = name.trim().ifBlank { "Adventurer" }, imperial = imperial,
+                            trackWeight = track, goalKg = if (track) target else profile?.goalKg,
+                            heightCm = heightValue, ageYears = ageValue, estimateSex = sex, activityLevel = activity,
+                            waterTargetMl = waterValue, calorieTargetKcal = caloriesValue,
+                        ),
                             starting.takeIf { track }) { saved ->
                             success = saved
                             if (!saved) error = "Couldn’t save your settings. Try again."
