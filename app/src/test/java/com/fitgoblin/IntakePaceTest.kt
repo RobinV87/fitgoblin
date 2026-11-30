@@ -11,7 +11,7 @@ class IntakePaceTest {
     @Test fun afternoonUsesExamplePaceButKeepsFullDayHighLimit() {
         val comparison = intakeComparison(1200.0, 2392, today, afternoon)!!
         assertEquals(IntakeBand.OnTarget, comparison.band)
-        assertEquals("At or above example pace", comparison.label)
+        assertEquals("Within pace range", comparison.label)
         assertEquals(1503, comparison.paceTarget)
         assertEquals(IntakeBand.Below, intakeComparison(700.0, 2392, today, afternoon)!!.band)
         assertEquals(IntakeBand.FarBelow, intakeComparison(400.0, 2392, today, afternoon)!!.band)
