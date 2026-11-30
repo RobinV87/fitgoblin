@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Set the app version to 1.1 while keeping Android build numbers monotonic for updates.
+- Added optional height, age, activity level and calculation settings, BMI, estimated maintenance calories, and an adjustable drinks reference.
+- Added labelled red, yellow, and green comparisons for logged water and calories, with no colour for missing values.
+
 - Added a daily progress overview with numbers and seven-day trends for each tracked metric.
 
 - Organized food, sleep, steps, and body measurements into separate logging sections.

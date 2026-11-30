@@ -20,6 +20,12 @@ internal data class UserProfile(
     val imperial: Boolean = false,
     val trackWeight: Boolean = true,
     val goalKg: Double? = null,
+    val waterTargetMl: Int? = null,
+    val calorieTargetKcal: Int? = null,
+    val heightCm: Double? = null,
+    val ageYears: Int? = null,
+    val estimateSex: String? = null,
+    val activityLevel: String? = null,
 )
 
 @Dao
@@ -61,8 +67,8 @@ internal interface FitGoblinDao {
 
 @Database(
     entities = [WeightEntry::class, UserProfile::class, WaterEntry::class, ActivityEntry::class, HealthEntry::class],
-    version = 3,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    version = 4,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
 )
 internal abstract class FitGoblinDatabase : RoomDatabase() {
     abstract fun records(): FitGoblinDao

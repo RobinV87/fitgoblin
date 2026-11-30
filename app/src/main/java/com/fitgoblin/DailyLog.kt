@@ -38,7 +38,12 @@ internal fun DailyTracking(day: Long, records: Records, model: FitGoblinViewMode
     val activities = records.activities.filter { it.day == day }
     if (!training) Panel(Modifier.fillMaxWidth()) {
         Heading(Icons.Rounded.WaterDrop, "Water", tint = Blue)
-        Text("${water.sumOf { it.milliliters.toLong() }} mL logged")
+        val target = records.profile?.let { targetsForDay(it, records.weights, day) }
+        IntakeIndicator(
+            amount = water.takeIf { it.isNotEmpty() }?.sumOf { it.milliliters.toLong() }?.toDouble(),
+            target = target?.water, unit = "mL",
+        )
+        target?.waterSource?.let { Caption(it) }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (amount in listOf(250, 500)) {
                 OutlinedButton(enabled = !saving, onClick = {

@@ -27,6 +27,7 @@ internal fun HomeScreen(
     weights: List<WeightEntry>,
     water: List<WaterEntry>,
     activities: List<ActivityEntry>,
+    health: List<HealthEntry>,
     add: () -> Unit,
     openHabits: () -> Unit,
     openTraining: () -> Unit,
@@ -58,18 +59,24 @@ internal fun HomeScreen(
     val today = LocalDate.now().toEpochDay()
     val waterToday = water.filter { it.day == today }
     val activitiesToday = activities.filter { it.day == today }
+    val foodsToday = health.filter { it.day == today && it.kind == HealthKind.Food }
+    val intake = targetsForDay(profile, weights, today)
     Panel(Modifier.fillMaxWidth()) {
         Heading(Icons.Rounded.CalendarMonth, "Today’s Log")
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
                 Heading(Icons.Rounded.WaterDrop, "Water", tint = Blue)
-                Caption("${waterToday.sumOf { it.milliliters.toLong() }} mL", Ink)
+                IntakeIndicator(waterToday.takeIf { it.isNotEmpty() }?.sumOf { it.milliliters.toLong() }?.toDouble(), intake.water, "mL")
+                intake.waterSource?.let { Caption(it) }
             }
             Column(Modifier.weight(1f)) {
                 Heading(Icons.AutoMirrored.Rounded.DirectionsWalk, "Activity")
                 Caption("${activitiesToday.sumOf { it.minutes.toLong() }} min", Ink)
             }
         }
+        Heading(Icons.Rounded.Restaurant, "Food", tint = Gold)
+        IntakeIndicator(foodsToday.takeIf { it.isNotEmpty() }?.sumOf { it.amount }, intake.calories, "kcal")
+        intake.calorieSource?.let { Caption(it) }
         Row {
             TextButton(onClick = openHabits) { Text("Open habits") }
             TextButton(onClick = openTraining) { Text("Open training") }
@@ -89,6 +96,8 @@ internal fun HomeScreen(
             Metric(Icons.Rounded.SwapVert, changeText?.let { "$it $unit" } ?: "—",
                 "Weight change", Modifier.weight(1f).fillMaxHeight())
         }
+        val bmi = bodyMassIndex(current, profile.heightCm)
+        if (bmi != null) Caption("BMI · ${formatStat(bmi, "")}", Ink)
         TrendChart(weights.filter { it.day in today.minusDays(48).toEpochDay()..today.toEpochDay() }, profile)
         Button(onClick = add, modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Rounded.Add, null)
@@ -149,7 +158,7 @@ internal fun LogScreen(
     }
     if (date != today) TextButton(onClick = { day = today.toEpochDay() }) { Text("Back to today") }
     DailyTracking(day, records, model, saving, training)
-    HealthTracking(day, records.health, model, saving, training)
+    HealthTracking(day, records, model, saving, training)
     val history = if (training) {
         records.activities.map { it.day } + records.health.filter { it.kind == HealthKind.Steps }.map { it.day }
     } else {

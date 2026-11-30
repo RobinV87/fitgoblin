@@ -76,6 +76,45 @@ class DatabaseTest {
         }
     }
 
+    @Test fun migratesVersionThreeProfileWithoutChangingExistingData(): Unit = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val file = "test-${UUID.randomUUID()}.db"
+        try {
+            migrations.createDatabase(file, 3).use { old ->
+                old.execSQL("INSERT INTO UserProfile (id, name, imperial, trackWeight, goalKg) VALUES (1, 'Test', 1, 1, 75)")
+                old.execSQL("INSERT INTO WeightEntry (id, kg, recordedAt, day, zoneId, notes) VALUES (1, 84, 100, 1, 'UTC', 'existing')")
+            }
+            val database = Room.databaseBuilder(context, FitGoblinDatabase::class.java, file).build()
+            try {
+                val dao = database.records()
+                val profile = dao.profile().first()!!
+                assertEquals("Test", profile.name)
+                assertTrue(profile.imperial)
+                assertEquals(75.0, profile.goalKg)
+                assertNull(profile.heightCm)
+                assertNull(profile.waterTargetMl)
+                assertEquals("existing", dao.weights().first().single().notes)
+                dao.saveProfile(profile.copy(heightCm = 170.0, ageYears = 35, estimateSex = "female",
+                    activityLevel = "moderate", waterTargetMl = 1900, calorieTargetKcal = 2100))
+            } finally {
+                database.close()
+            }
+            val reopened = Room.databaseBuilder(context, FitGoblinDatabase::class.java, file).build()
+            try {
+                val profile = reopened.records().profile().first()!!
+                assertEquals(170.0, profile.heightCm)
+                assertEquals(35, profile.ageYears)
+                assertEquals(1900, profile.waterTargetMl)
+                assertEquals(2100, profile.calorieTargetKcal)
+                assertEquals(1, reopened.records().weights().first().size)
+            } finally {
+                reopened.close()
+            }
+        } finally {
+            context.deleteDatabase(file)
+        }
+    }
+
     @Test fun storesProfileAndEntriesAcrossDatabaseReopens(): Unit = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val file = "test-${UUID.randomUUID()}.db"
