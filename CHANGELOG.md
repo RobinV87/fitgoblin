@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added a small goblin journey with levels and story stops based on distinct days with saved logs.
 - Added achievements based on saved weight check-ins, workouts and daily habits, including repeatable five-day badges.
 - Set the app version to 1.1 while keeping Android build numbers monotonic for updates.
 - Added optional height, age, activity level and calculation settings, BMI, estimated maintenance calories, and an adjustable drinks reference.

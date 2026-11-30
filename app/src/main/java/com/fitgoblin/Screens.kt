@@ -28,6 +28,7 @@ internal fun HomeScreen(
     water: List<WaterEntry>,
     activities: List<ActivityEntry>,
     health: List<HealthEntry>,
+    adventure: AdventureProgress,
     add: () -> Unit,
     openHabits: () -> Unit,
     openTraining: () -> Unit,
@@ -47,15 +48,7 @@ internal fun HomeScreen(
     }
     val current = weights.firstOrNull()?.kg
     val baseline = weights.lastOrNull()?.kg
-    GoblinHeader(profile.name, goalProgress(baseline, current, profile.goalKg))
-    Panel(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("XP", color = Gold, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-            Box(Modifier.weight(1f)) { Meter(0f) }
-            Caption("0 / 100 XP", Ink)
-        }
-    }
+    GoblinHeader(profile.name, goalProgress(baseline, current, profile.goalKg), adventure.level)
     val today = LocalDate.now().toEpochDay()
     val waterToday = water.filter { it.day == today }
     val activitiesToday = activities.filter { it.day == today }
@@ -106,8 +99,21 @@ internal fun HomeScreen(
         }
     }
     Panel(Modifier.fillMaxWidth()) {
-        Heading(Icons.Rounded.AutoAwesome, "Daily Quests")
-        Caption("Daily quests will arrive with habit tracking.")
+        var expanded by rememberSaveable { mutableStateOf(false) }
+        Heading(Icons.Rounded.Explore, "Goblin's journey", tint = Gold)
+        Text(adventure.chapter.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        Caption(adventure.chapter.story, Ink)
+        Meter(adventure.levelProgress / 7f, Gold)
+        Caption("${adventure.levelProgress} / 7 logged days to level ${adventure.level + 1} · ${adventure.days} total")
+        adventure.next?.let { Caption("Next stop: ${it.name} · ${it.startDay - adventure.days} logged days away") }
+        TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) "Hide trail" else "Explore the trail") }
+        if (expanded) {
+            adventureChapters.forEach { chapter ->
+                val reached = adventure.days >= chapter.startDay
+                Caption("${if (reached) "✓" else "○"}  ${chapter.name} · ${chapter.startDay} logged days", if (reached) Gold else Muted)
+            }
+            Caption("One day with a saved log advances your journey. Rest days are welcome. Editing or deleting logs can change progress.")
+        }
     }
 }
 
