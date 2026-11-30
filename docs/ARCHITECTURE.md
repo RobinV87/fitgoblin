@@ -18,6 +18,8 @@ Entities: UserProfile, WeightEntry, BodyMeasurement, FoodProduct, NutritionEntry
 ## Progression
 Pure Kotlin deterministic domain engine, auditable XP ledger with stable event IDs and bounded rewards. Record-derived idempotency; editing/deleting records must not create repeat rewards. Never punish weight increases or missed days. Attributes are fictional game stats. Define level thresholds and daily caps before implementing and test boundaries.
 
+The achievements screen derives its counts from the current local records, including historical entries. One-time badges recognise a first check-in or workout; repeatable badges count distinct logged days in groups of five. Future dates do not count, and multiple entries on one day count once per badge. Editing or deleting records recalculates badges; there is no separately stored unlock ledger or XP award. Weight badges are hidden while weight tracking is disabled.
+
 ## Integration/privacy
 Manual logging always available. Request optional Health Connect permissions only when enabled; source attribution and deduplication; graceful unavailable/denied states. Optional Open Food Facts lookup with local cache, verified servings, API and license review. No mandatory backend, accounts, hidden telemetry or automatic health uploads. Disable or exclude sensitive data from automatic Android backup until explicitly designed; user-controlled export and restore via Android document picker. Validate backup format before applying; support complete deletion including local photos and cached personal records.
 

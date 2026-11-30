@@ -128,7 +128,7 @@ private fun FitGoblinTabs(profile: UserProfile, records: Records, model: FitGobl
                     openTab(if (metric in trainingMetrics) Tab.Training else Tab.Habits)
                 }
             }
-            composable(Tab.Achievements.name) { AchievementsScreen() }
+            composable(Tab.Achievements.name) { AchievementsScreen(records) }
             composable(Tab.Profile.name) {
                 ProfileForm(profile, saving, Modifier.padding(horizontal = 12.dp)) { updated, _, done ->
                     model.saveProfile(updated, null, false, done)
