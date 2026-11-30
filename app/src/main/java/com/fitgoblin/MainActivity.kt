@@ -125,7 +125,7 @@ private fun FitGoblinTabs(profile: UserProfile, records: Records, model: FitGobl
             }
             composable(Tab.Progress.name) {
                 ProgressScreen(profile, records.copy(weights = visibleWeights)) { metric ->
-                    val trainingMetrics = setOf(StatMetric.Activity, StatMetric.Cycling, StatMetric.Lifting, StatMetric.Walking, StatMetric.Steps)
+                    val trainingMetrics = setOf(StatMetric.Activity, StatMetric.Cycling, StatMetric.RegularCycling, StatMetric.ElectricCycling, StatMetric.Lifting, StatMetric.Walking, StatMetric.Steps)
                     openTab(if (metric in trainingMetrics) Tab.Training else Tab.Habits)
                 }
             }

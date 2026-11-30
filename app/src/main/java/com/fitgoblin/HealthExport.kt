@@ -36,11 +36,16 @@ internal fun exportHealthCsv(records: Records, start: LocalDate, end: LocalDate,
     }
     records.activities.filter { it.day in range }.forEach {
         val category = when (it.kind) {
-            ActivityKind.Cycling -> ExportCategory.Cycling
+            ActivityKind.Cycling, ActivityKind.RegularCycling, ActivityKind.ElectricCyclingLight, ActivityKind.ElectricCyclingHigh -> ExportCategory.Cycling
             ActivityKind.Lifting -> ExportCategory.Lifting
             ActivityKind.Walking -> ExportCategory.Walking
         }
-        if (category in selected) row(it.day, "training", it.kind.label, it.minutes.toString(), "min", it.notes, recordedAt = it.recordedAt)
+        if (category in selected) {
+            row(it.day, "training", it.kind.label, it.minutes.toString(), "min", it.notes, recordedAt = it.recordedAt)
+            cyclingCalories(it, records.profile, records.weights)?.let { kcal ->
+                row(it.day, "training estimate", it.kind.label, kcal.toString(), "kcal", "Estimated total energy including rest; MET-based", recordedAt = it.recordedAt)
+            }
+        }
     }
     records.health.filter { it.day in range }.forEach {
         val category = when (it.kind) {

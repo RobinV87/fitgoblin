@@ -67,7 +67,7 @@ class DatabaseTest {
                 val updated = activities.first().copy(minutes = 35, notes = "Updated")
                 dao.saveActivity(updated)
                 dao.deleteActivity(activities.last())
-                assertEquals(listOf(updated, activities[1]), dao.activities().first())
+                assertEquals(listOf(updated) + activities.drop(1).dropLast(1), dao.activities().first())
             } finally {
                 reopened.close()
             }

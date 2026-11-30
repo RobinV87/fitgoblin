@@ -15,6 +15,7 @@ Milestones are implemented in order. Check off work after verification.
 - [ ] Food diary, custom products, nutrition totals and saved meals.
 - [x] Water quick adds, custom amounts, and daily history.
 - [x] Manual activity tracking for cycling, weight lifting, and walking.
+- [x] Regular and electric bike logging with rough energy estimates.
 - [ ] Daily log and journal.
 
 ## Milestone 3 — RPG progression
