@@ -64,9 +64,9 @@ internal fun intakeComparison(amount: Double, target: Int, day: Long, now: Local
         else -> IntakeBand.OnTarget
     }
     val label = when (band) {
-        IntakeBand.FarBelow -> "Well below example pace"
-        IntakeBand.Below -> "Below example pace"
-        else -> "At or above example pace"
+        IntakeBand.FarBelow -> "Well below pace range"
+        IntakeBand.Below -> "Below pace range"
+        else -> "Within pace range"
     }
     return IntakeComparison(band, label, pace.toInt())
 }
@@ -100,7 +100,7 @@ internal fun IntakeIndicator(amount: Double?, target: Int?, unit: String, day: L
         comparison?.let {
             Text(it.label, color = bandColor(it.band), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium)
             it.paceTarget?.let { pace ->
-                Text("Example pace now: ${formatStat(pace.toDouble(), unit)} · 8am–10pm", style = MaterialTheme.typography.bodySmall)
+                Text("Pace guide now: ${formatStat(pace.toDouble(), unit)} · 8am–10pm", style = MaterialTheme.typography.bodySmall)
             }
         }
     }

@@ -56,7 +56,7 @@ internal fun DailyOverview(profile: UserProfile, records: Records, onMetric: (St
     }
     Caption("Daily values · small graphs show the last 7 days")
     val targets = targetsForDay(profile, records.weights, day)
-    Caption("Today uses an example pace from 8am–10pm; past days use the daily reference. Meals and needs vary.")
+    Caption("Today uses an estimated pace from 8am–10pm; past days use the daily reference. Meals and needs vary.")
     overviewGroups.forEach { (group, metrics) ->
         val visible = metrics.filter { profile.trackWeight || it != StatMetric.Weight }
         if (visible.isNotEmpty()) {

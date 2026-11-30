@@ -109,7 +109,7 @@ internal fun ProfileForm(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
                 Caption("Calories use the Mifflin–St Jeor maintenance estimate, adjusted by up to 10% (maximum 250 kcal) toward your target weight. At your target, the app uses maintenance. These are estimates, not medical advice.")
                 Caption("The water reference is 1,600 mL or 2,000 mL of drinks for adults in moderate conditions; height and target weight do not reliably determine individual water needs. Water logs exclude other drinks.")
-                Caption("Today, colours compare your logs with an example pace from 8am to 10pm; meals and drinking do not need to follow this schedule. Above-target colours compare with the full daily reference. Past days use the full daily reference. These are not a health diagnosis.")
+                Caption("Today, colours compare your logs with an estimated pace from 8am to 10pm; meals and drinking do not need to follow this schedule. Above-target colours compare with the full daily reference. Past days use the full daily reference. These are not a health diagnosis.")
                 Caption("Needs vary with health, medication, climate, activity, and pregnancy. Set your own targets when appropriate.")
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 if (success) Caption("Settings saved.", Green)
