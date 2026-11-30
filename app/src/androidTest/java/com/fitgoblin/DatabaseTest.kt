@@ -20,6 +20,26 @@ class DatabaseTest {
         FitGoblinDatabase::class.java,
     )
 
+    @Test fun restoreFailureRollsBackAllRecords(): Unit = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val db = Room.inMemoryDatabaseBuilder(context, FitGoblinDatabase::class.java).build()
+        try {
+            val dao = db.records()
+            dao.saveProfile(UserProfile(name = "Original"))
+            dao.insert(WeightEntry(id = 10, kg = 80.0, recordedAt = 1, day = 1, zoneId = "UTC"))
+            val duplicate = WeightEntry(id = 1, kg = 90.0, recordedAt = 2, day = 2, zoneId = "UTC")
+            val invalid = Records(UserProfile(name = "Replacement"), listOf(duplicate, duplicate), emptyList(), emptyList(), emptyList())
+            try { dao.replaceFromBackup(invalid); fail("Expected duplicate key to fail") } catch (_: android.database.sqlite.SQLiteConstraintException) { }
+            assertEquals("Original", dao.profile().first()!!.name)
+            assertEquals(80.0, dao.weights().first().single().kg, 0.0001)
+            val good = invalid.copy(weights = listOf(duplicate))
+            dao.replaceFromBackup(good)
+            assertEquals("Replacement", dao.profile().first()!!.name)
+            assertEquals(90.0, dao.weights().first().single().kg, 0.0001)
+            assertEquals(good, dao.backupSnapshot())
+        } finally { db.close() }
+    }
+
     @Test fun migratesCyclingAndAddsReusableFoods(): Unit = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val file = "test-${UUID.randomUUID()}.db"

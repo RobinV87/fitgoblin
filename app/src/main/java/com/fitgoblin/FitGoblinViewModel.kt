@@ -39,6 +39,7 @@ internal class FitGoblinViewModel(
     val weightRevision = state.getStateFlow("weightRevision", 0L)
 
     val dailyRevision = state.getStateFlow("dailyRevision", 0L)
+    val restoreRevision = state.getStateFlow("restoreRevision", 0L)
 
     fun saveWater(entry: WaterEntry, completed: (Boolean) -> Unit) =
         writeDaily(completed) { dao.saveWater(entry) }
@@ -60,6 +61,17 @@ internal class FitGoblinViewModel(
 
     fun saveFood(food: SavedFood, completed: (Boolean) -> Unit) = write(completed) { dao.saveFood(food) }
     fun deleteFood(food: SavedFood, completed: (Boolean) -> Unit) = write(completed) { dao.deleteFood(food) }
+
+    suspend fun backupSnapshot(): Records = dao.backupSnapshot()
+
+    fun restoreBackup(records: Records, completed: (Boolean) -> Unit) = write({ success ->
+        if (success) {
+            state["weightRevision"] = weightRevision.value + 1
+            state["dailyRevision"] = dailyRevision.value + 1
+            state["restoreRevision"] = restoreRevision.value + 1
+        }
+        completed(success)
+    }) { dao.replaceFromBackup(records) }
 
     private fun writeDaily(completed: (Boolean) -> Unit, action: suspend () -> Unit) =
         write({ success ->

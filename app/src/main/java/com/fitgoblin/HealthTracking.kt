@@ -20,11 +20,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.text.DecimalFormatSymbols
 
 @Composable
-internal fun HealthTracking(day: Long, records: Records, model: FitGoblinViewModel, saving: Boolean, training: Boolean) {
+internal fun HealthTracking(day: Long, records: Records, model: FitGoblinViewModel, saving: Boolean, training: Boolean, quickFood: Boolean = false) {
     val today = records.health.filter { it.day == day }
     val revision by model.dailyRevision.collectAsStateWithLifecycle()
     var openedAt by rememberSaveable(day) { mutableLongStateOf(revision) }
-    var editing by rememberSaveable(day) { mutableStateOf<Long?>(null) }
+    var editing by rememberSaveable(day) { mutableStateOf<Long?>(if (quickFood) 0L else null) }
     var selectedKind by rememberSaveable(day) { mutableStateOf(HealthKind.Food) }
     var foodTemplate by remember { mutableStateOf<SavedFood?>(null) }
     var removeTemplate by remember { mutableStateOf<SavedFood?>(null) }

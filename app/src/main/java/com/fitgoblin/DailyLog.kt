@@ -21,10 +21,10 @@ private enum class EntryType { Water, Activity }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun DailyTracking(day: Long, records: Records, model: FitGoblinViewModel, saving: Boolean, training: Boolean) {
+internal fun DailyTracking(day: Long, records: Records, model: FitGoblinViewModel, saving: Boolean, training: Boolean, quickActivity: Boolean = false) {
     val revision by model.dailyRevision.collectAsStateWithLifecycle()
     var openedAt by rememberSaveable(day) { mutableLongStateOf(revision) }
-    var editor by rememberSaveable(day) { mutableStateOf<EntryType?>(null) }
+    var editor by rememberSaveable(day) { mutableStateOf<EntryType?>(if (quickActivity) EntryType.Activity else null) }
     var entryId by rememberSaveable(day) { mutableLongStateOf(0) }
     var quickError by rememberSaveable(day) { mutableStateOf(false) }
 

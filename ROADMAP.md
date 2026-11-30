@@ -36,6 +36,8 @@ Milestones are implemented in order. Check off work after verification.
 - [ ] Weekly and monthly reports.
 - [x] Seven-day health summaries with logged-day coverage.
 - [ ] Validated backup/restore, CSV export and deletion.
+- [x] Local backup/restore with file validation and transactional replacement.
+- [x] Home quick actions for water, food, weight and cycling.
 - [x] Selectable, date-filtered CSV export for external analysis (not a backup).
 
 ## Milestone 5 — Adventure
