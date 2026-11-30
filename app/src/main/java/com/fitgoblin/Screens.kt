@@ -64,7 +64,7 @@ internal fun HomeScreen(
             }
             Column(Modifier.weight(1f)) {
                 Heading(Icons.AutoMirrored.Rounded.DirectionsWalk, "Activity")
-                Caption("${activitiesToday.sumOf { it.minutes.toLong() }} min", Ink)
+                Caption(if (activitiesToday.isEmpty()) "0 min" else if (activitiesToday.none { it.minutes > 0 }) "Duration not logged" else "${activitiesToday.sumOf { it.minutes.toLong() }} min${if (activitiesToday.any { it.minutes == 0 }) " · partial" else ""}", Ink)
             }
         }
         Heading(Icons.Rounded.Restaurant, "Food", tint = Gold)

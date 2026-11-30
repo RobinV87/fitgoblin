@@ -32,6 +32,7 @@ internal data class ActivityEntry(
     val kind: ActivityKind,
     val minutes: Int,
     val notes: String = "",
+    val distanceKm: Double? = null,
 )
 
 internal enum class HealthKind(val label: String, val unit: String, val dailySum: Boolean = false) {

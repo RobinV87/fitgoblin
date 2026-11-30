@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added cycling distance with optional duration, distance charts, CSV export and a labelled high-assistance e-bike estimate based on 25.5 km/h when time is missing.
 - Added regular and electric bike ride types, assistance-aware estimated calories, and separate ride charts.
 - Added date-filtered CSV export with selectable record types and optional profile context for analysis.
 - Clarified the intake pace labels, including the green range, without changing its calculation.

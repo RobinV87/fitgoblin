@@ -16,6 +16,7 @@ Milestones are implemented in order. Check off work after verification.
 - [x] Water quick adds, custom amounts, and daily history.
 - [x] Manual activity tracking for cycling, weight lifting, and walking.
 - [x] Regular and electric bike logging with rough energy estimates.
+- [x] Cycling distance logging and distance charts, with optional duration.
 - [ ] Daily log and journal.
 
 ## Milestone 3 — RPG progression
