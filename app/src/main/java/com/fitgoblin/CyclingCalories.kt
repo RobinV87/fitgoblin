@@ -2,6 +2,9 @@ package com.fitgoblin
 
 import kotlin.math.roundToInt
 
+internal fun cyclingSpeed(entry: ActivityEntry): Double? = entry.speedKmh?.takeIf { it.isFinite() && it in 1.0..100.0 }
+    ?: if (entry.kind == ActivityKind.ElectricCyclingHigh) 25.5 else null
+
 /** Gross energy, including resting energy. METs: 2024 Adult Compendium, bicycling codes 01016/01084/01088. */
 internal fun cyclingCalories(entry: ActivityEntry, profile: UserProfile?, weights: List<WeightEntry>): Int? {
     val met = when (entry.kind) {
@@ -12,8 +15,8 @@ internal fun cyclingCalories(entry: ActivityEntry, profile: UserProfile?, weight
     }
     val minutes = when {
         entry.minutes in 1..1440 -> entry.minutes.toDouble()
-        entry.minutes == 0 && entry.kind == ActivityKind.ElectricCyclingHigh && entry.distanceKm != null &&
-            entry.distanceKm.isFinite() && entry.distanceKm > 0.0 -> entry.distanceKm / 25.5 * 60
+        entry.minutes == 0 && cyclingSpeed(entry) != null && entry.distanceKm != null &&
+            entry.distanceKm.isFinite() && entry.distanceKm > 0.0 -> entry.distanceKm / cyclingSpeed(entry)!! * 60
         else -> return null
     }
     if (profile?.trackWeight != true) return null

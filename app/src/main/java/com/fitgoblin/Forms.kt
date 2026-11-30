@@ -31,6 +31,8 @@ internal fun ProfileForm(
     var age by rememberSaveable { mutableStateOf(profile?.ageYears?.toString().orEmpty()) }
     var sex by rememberSaveable { mutableStateOf(profile?.estimateSex) }
     var activity by rememberSaveable { mutableStateOf(profile?.activityLevel) }
+    var cycleSpeed by rememberSaveable { mutableStateOf(profile?.cyclingSpeedKmh?.let { formatStat(it, "", false) }.orEmpty()) }
+    var bikeKind by rememberSaveable { mutableStateOf(profile?.defaultBikeKind ?: ActivityKind.RegularCycling.name) }
     var waterTarget by rememberSaveable { mutableStateOf(profile?.waterTargetMl?.toString().orEmpty()) }
     var caloriesTarget by rememberSaveable { mutableStateOf(profile?.calorieTargetKcal?.toString().orEmpty()) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
@@ -73,6 +75,17 @@ internal fun ProfileForm(
                     if (onboarding) WeightInput(initial, { initial = it }, "Starting weight ($unit) · optional")
                     WeightInput(goal, { goal = it; success = false }, "Target weight ($unit) · optional")
                 }
+                Text("Cycling defaults", style = MaterialTheme.typography.titleMedium)
+                Caption("Choose the bike type offered first when logging. Your usual speed is used for new high-assistance e-bike rides; you can change it per ride.")
+                listOf(ActivityKind.RegularCycling, ActivityKind.ElectricCyclingLight, ActivityKind.ElectricCyclingHigh).forEach { option ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = bikeKind == option.name, onClick = { bikeKind = option.name; success = false })
+                        Text(option.label)
+                    }
+                }
+                OutlinedTextField(cycleSpeed, { cycleSpeed = it; success = false }, label = { Text("Usual e-bike speed (km/h) · optional") },
+                    singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+                Caption("If blank, high-assistance rides use 25.5 km/h when time is missing. Speed and calorie values are estimates.")
                 Text("Intake estimates", style = MaterialTheme.typography.titleMedium)
                 Caption("Fill in your adult profile details below and log your weight to calculate calories automatically. Age and sex provide a general drinks reference. Set a target weight above to adjust your calorie estimate.")
                 WeightInput(height, { height = it; success = false }, "Height (cm) · optional")
@@ -124,6 +137,7 @@ internal fun ProfileForm(
                     val starting = parseWeight(initial, imperial, locale)
                     val heightValue = healthNumber(height)
                     val ageValue = age.trim().toIntOrNull()
+                    val cycleSpeedValue = healthNumber(cycleSpeed)
                     val waterValue = waterTarget.trim().toIntOrNull()
                     val caloriesValue = caloriesTarget.trim().toIntOrNull()
                     val validTargets = (waterTarget.isBlank() || waterValue != null && waterValue in 1..100_000) &&
@@ -134,6 +148,8 @@ internal fun ProfileForm(
                         error = "Enter a height from 80 to 250 cm, or leave it blank."
                     } else if (age.isNotBlank() && (ageValue == null || ageValue !in 18..120)) {
                         error = "Enter an adult age from 18 to 120, or leave it blank."
+                    } else if (cycleSpeed.isNotBlank() && (cycleSpeedValue == null || cycleSpeedValue !in 1.0..100.0)) {
+                        error = "Enter a cycling speed from 1 to 100 km/h, or leave it blank."
                     } else if (!validTargets) {
                         error = "Enter positive whole-number targets or leave them blank."
                     } else {
@@ -142,6 +158,7 @@ internal fun ProfileForm(
                             name = name.trim().ifBlank { "Adventurer" }, imperial = imperial,
                             trackWeight = track, goalKg = if (track) target else profile?.goalKg,
                             heightCm = heightValue, ageYears = ageValue, estimateSex = sex, activityLevel = activity,
+                            cyclingSpeedKmh = cycleSpeedValue, defaultBikeKind = bikeKind,
                             waterTargetMl = waterValue, calorieTargetKcal = caloriesValue,
                         ),
                             starting.takeIf { track }) { saved ->

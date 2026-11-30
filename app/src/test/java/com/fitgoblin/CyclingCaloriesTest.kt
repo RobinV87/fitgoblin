@@ -52,7 +52,14 @@ class CyclingCaloriesTest {
         assertEquals(listOf(StatDay(5, 60.0, 1, true)), statDays(records, StatMetric.Cycling))
         val csv = exportHealthCsv(records, LocalDate.ofEpochDay(5), LocalDate.ofEpochDay(5), setOf(ExportCategory.Cycling))
         assertTrue(csv.contains("\"training distance\",\"E-bike · high assistance\",\"25.5\",\"km\""))
-        assertTrue(csv.contains("assumes 25.5 km/h without stops"))
+        assertTrue(csv.contains("assumes 25.5 km/h average"))
         assertFalse(csv.contains("\"training\",\"E-bike · high assistance\",\"0\",\"min\""))
+    }
+
+    @Test fun rideSpeedIsIndependentOfLaterProfileChangesAndActualTimeWins() {
+        val distanceRide = ride.copy(kind = ActivityKind.ElectricCyclingHigh, minutes = 0, distanceKm = 20.0, speedKmh = 20.0)
+        assertEquals(336, cyclingCalories(distanceRide, profile.copy(cyclingSpeedKmh = 30.0), listOf(weight)))
+        assertEquals(168, cyclingCalories(distanceRide.copy(minutes = 30), profile, listOf(weight)))
+        assertEquals(336, cyclingCalories(distanceRide.copy(kind = ActivityKind.ElectricCyclingHigh), profile, listOf(weight)))
     }
 }

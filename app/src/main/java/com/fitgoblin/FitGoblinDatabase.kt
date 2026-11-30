@@ -26,6 +26,18 @@ internal data class UserProfile(
     val ageYears: Int? = null,
     val estimateSex: String? = null,
     val activityLevel: String? = null,
+    val cyclingSpeedKmh: Double? = null,
+    val defaultBikeKind: String? = null,
+)
+
+@Entity
+internal data class SavedFood(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val calories: Double,
+    val protein: Double? = null,
+    val carbs: Double? = null,
+    val fat: Double? = null,
 )
 
 @Dao
@@ -58,6 +70,11 @@ internal interface FitGoblinDao {
     @Upsert suspend fun saveHealth(entry: HealthEntry)
     @Delete suspend fun deleteHealth(entry: HealthEntry)
 
+    @Query("SELECT * FROM SavedFood ORDER BY name COLLATE NOCASE, id")
+    fun savedFoods(): Flow<List<SavedFood>>
+    @Upsert suspend fun saveFood(food: SavedFood)
+    @Delete suspend fun deleteFood(food: SavedFood)
+
     @Transaction
     suspend fun finishOnboarding(profile: UserProfile, initialWeight: WeightEntry?) {
         saveProfile(profile)
@@ -66,9 +83,9 @@ internal interface FitGoblinDao {
 }
 
 @Database(
-    entities = [WeightEntry::class, UserProfile::class, WaterEntry::class, ActivityEntry::class, HealthEntry::class],
-    version = 5,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5)],
+    entities = [WeightEntry::class, UserProfile::class, WaterEntry::class, ActivityEntry::class, HealthEntry::class, SavedFood::class],
+    version = 6,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6)],
 )
 internal abstract class FitGoblinDatabase : RoomDatabase() {
     abstract fun records(): FitGoblinDao

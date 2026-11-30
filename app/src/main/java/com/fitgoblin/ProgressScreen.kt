@@ -30,6 +30,7 @@ import kotlin.math.abs
 @Composable
 internal fun ProgressScreen(profile: UserProfile, records: Records, openLog: (StatMetric) -> Unit) = Screen {
     var overview by rememberSaveable { mutableStateOf(true) }
+    var weekly by rememberSaveable { mutableStateOf(false) }
     var range by rememberSaveable { mutableStateOf(StatRange.Month) }
     var selection by rememberSaveable { mutableStateOf(StatMetric.Weight) }
     val metric = if (!profile.trackWeight && selection == StatMetric.Weight) StatMetric.Water else selection
@@ -55,10 +56,13 @@ internal fun ProgressScreen(profile: UserProfile, records: Records, openLog: (St
     }
     Heading(Icons.Rounded.BarChart, "Progress", large = true, tint = Ink)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(selected = overview, onClick = { overview = true }, label = { Text("Daily overview") })
-        FilterChip(selected = !overview, onClick = { overview = false }, label = { Text("Metric detail") })
+        FilterChip(selected = !weekly && overview, onClick = { weekly = false; overview = true }, label = { Text("Daily") })
+        FilterChip(selected = !weekly && !overview, onClick = { weekly = false; overview = false }, label = { Text("Metrics") })
+        FilterChip(selected = weekly, onClick = { weekly = true }, label = { Text("Weekly") })
     }
-    if (overview) {
+    if (weekly) {
+        WeeklySummary(records, profile)
+    } else if (overview) {
         DailyOverview(profile, records) { selected, day ->
             selection = selected
             if (range.start(today)?.let { day < it } == true) range = StatRange.All
