@@ -34,6 +34,7 @@ Milestones are implemented in order. Check off work after verification.
 - [ ] Validated backup/restore, CSV export and deletion.
 
 ## Milestone 5 — Adventure
+- [x] Lightweight record-based goblin journey with levels and story stops.
 - [ ] Original regions, chapters and narratives.
 - [ ] Campaign progress, cosmetics, equipment and titles.
 - [ ] Character customization.

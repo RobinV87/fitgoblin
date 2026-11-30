@@ -76,7 +76,7 @@ internal fun Meter(progress: Float, color: Color = Ember) {
 }
 
 @Composable
-internal fun GoblinHeader(name: String, progress: Float?) {
+internal fun GoblinHeader(name: String, progress: Float?, level: Int = 1) {
     Box(Modifier.fillMaxWidth().heightIn(min = 166.dp).clip(RoundedCornerShape(14.dp))) {
         Image(painterResource(R.drawable.goblin_hero), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
         Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(Color.Transparent, Charcoal.copy(alpha = .86f)))))
@@ -85,7 +85,7 @@ internal fun GoblinHeader(name: String, progress: Float?) {
                 .background(Charcoal.copy(alpha = .84f), RoundedCornerShape(12.dp)).padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Heading(Icons.Rounded.Shield, "Level 1")
+            Heading(Icons.Rounded.Shield, "Level $level")
             Text(name, style = MaterialTheme.typography.titleSmall)
             progress?.let {
                 Caption("Goal progress · ${(it * 100).toInt()}%", Ink)

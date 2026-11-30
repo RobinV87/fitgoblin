@@ -106,7 +106,8 @@ private fun FitGoblinTabs(profile: UserProfile, records: Records, model: FitGobl
         NavHost(nav, startDestination = Tab.Home.name, modifier = Modifier.padding(padding)) {
             composable(Tab.Home.name) {
                 HomeScreen(
-                    profile, visibleWeights, records.water, records.activities, records.health, addWeight,
+                    profile, visibleWeights, records.water, records.activities, records.health,
+                    adventureProgress(records, LocalDate.now().toEpochDay()), addWeight,
                     openHabits = { openTab(Tab.Habits) }, openTraining = { openTab(Tab.Training) },
                 )
             }
