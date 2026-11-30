@@ -20,7 +20,8 @@ Milestones are implemented in order. Check off work after verification.
 ## Milestone 3 — RPG progression
 - [ ] Idempotent XP ledger and levels.
 - [ ] Attributes and character profile.
-- [ ] Daily/weekly/custom quests and achievements.
+- [x] Repeatable record-based achievements for weight check-ins, training and habits.
+- [ ] Daily/weekly/custom quests.
 - [ ] Sustainable rewards, daily caps, rest days and tests.
 
 ## Milestone 4 — Integrations and analytics

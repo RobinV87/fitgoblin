@@ -178,10 +178,37 @@ internal fun LogScreen(
 }
 
 @Composable
-internal fun AchievementsScreen() = Screen {
+internal fun AchievementsScreen(records: Records) = Screen {
     Heading(Icons.Rounded.EmojiEvents, "Achievements", large = true, tint = Gold)
+    val groups = achievementGroups(records, LocalDate.now().toEpochDay())
+    val earned = groups.sumOf { group -> group.badges.sumOf { it.earned } }
     Panel(Modifier.fillMaxWidth()) {
-        Heading(Icons.Rounded.MilitaryTech, "Milestone Badges", tint = Gold)
-        Caption("Badges will celebrate consistent habits and returning after a break.")
+        Heading(Icons.Rounded.MilitaryTech, "$earned badges earned", tint = Gold)
+        Caption("Celebrate the days you show up. Repeatable badges can be earned again and again.")
+        Caption("Based on your saved records, including earlier entries. Editing or deleting an entry can change your badges.")
+    }
+    if (records.profile?.trackWeight != true) {
+        Caption("Weight check-in badges are hidden while weight tracking is off.")
+    }
+    groups.forEach { group ->
+        Text(group.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        group.badges.forEach { badge ->
+            Panel(Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon(Icons.Rounded.MilitaryTech, null, tint = if (badge.earned > 0) Gold else Muted)
+                    Column(Modifier.weight(1f)) {
+                        Text(badge.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Caption(badge.description)
+                    }
+                    Text(if (badge.earned > 0) "×${badge.earned}" else "Locked",
+                        color = if (badge.earned > 0) Gold else Muted, style = MaterialTheme.typography.labelLarge)
+                }
+                if (badge.repeatable || badge.earned == 0) {
+                    Meter(badge.progress.toFloat() / badge.interval, if (badge.earned > 0) Gold else Ember)
+                    Caption("${badge.progress} / ${badge.interval} days${if (badge.repeatable) " to next badge" else ""}")
+                } else Caption("Unlocked", Gold)
+            }
+        }
     }
 }
