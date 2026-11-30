@@ -25,6 +25,16 @@ class IntakeEstimatesTest {
         assertNull(bodyMassIndex(80.0, 0.0))
     }
 
+    @Test fun weightGoalAdjustsEstimateAndReturnsToMaintenance() {
+        assertEquals(2129, targetsForDay(base.copy(goalKg = 70.0), listOf(weight), 4).calories)
+        assertEquals(2603, targetsForDay(base.copy(goalKg = 90.0), listOf(weight), 4).calories)
+        assertEquals(2366, targetsForDay(base.copy(goalKg = 80.0), listOf(weight), 4).calories)
+        assertEquals(2100, targetsForDay(base.copy(goalKg = 70.0, calorieTargetKcal = 2100), listOf(weight), 4).calories)
+        val lightWeight = weight.copy(kg = 50.0)
+        assertEquals(targetsForDay(base, listOf(lightWeight), 4).calories,
+            targetsForDay(base.copy(goalKg = 45.0), listOf(lightWeight), 4).calories)
+    }
+
     @Test fun bandsAreInclusiveAtTheirDocumentedBoundaries() {
         assertEquals(IntakeBand.FarBelow, intakeBand(79.9, 100))
         assertEquals(IntakeBand.Below, intakeBand(80.0, 100))
