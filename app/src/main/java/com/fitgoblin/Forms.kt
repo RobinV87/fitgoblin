@@ -73,7 +73,7 @@ internal fun ProfileForm(
                     WeightInput(goal, { goal = it; success = false }, "Target weight ($unit) · optional")
                 }
                 Text("Intake estimates", style = MaterialTheme.typography.titleMedium)
-                Caption("Optional. Enter adult profile details for a maintenance-calorie estimate and a general drinks reference.")
+                Caption("Fill in your adult profile details below and log your weight to calculate calories automatically. Age and sex provide a general drinks reference. Set a target weight above to adjust your calorie estimate.")
                 WeightInput(height, { height = it; success = false }, "Height (cm) · optional")
                 OutlinedTextField(age, { age = it; success = false }, label = { Text("Age in years · optional") },
                     singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -99,13 +99,16 @@ internal fun ProfileForm(
                         Text(label)
                     }
                 }
+                Text("Manual overrides · optional", style = MaterialTheme.typography.titleSmall)
+                Caption("Leave these empty for automatic estimates. Clear an existing value to switch back to automatic.")
                 OutlinedTextField(caloriesTarget, { caloriesTarget = it; success = false },
-                    label = { Text("Calorie target (kcal) · optional") }, singleLine = true,
+                    label = { Text("Calorie override (kcal)") }, singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(waterTarget, { waterTarget = it; success = false },
-                    label = { Text("Water target (mL) · optional") }, singleLine = true,
+                    label = { Text("Water override (mL)") }, singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
-                Caption("Leave a target blank to use the estimate. Calories use the Mifflin–St Jeor maintenance equation. The general water reference is 1,600 mL or 2,000 mL of drinks in moderate conditions. Water logs exclude other drinks.")
+                Caption("Calories use the Mifflin–St Jeor maintenance estimate, adjusted by up to 10% (maximum 250 kcal) toward your target weight. At your target, the app uses maintenance. These are estimates, not medical advice.")
+                Caption("The water reference is 1,600 mL or 2,000 mL of drinks for adults in moderate conditions; height and target weight do not reliably determine individual water needs. Water logs exclude other drinks.")
                 Caption("Red is below 80% or above 120% of target. Yellow is 80–<95% or >105–120%. Green is 95–105%. These colours compare logged values with a reference, not a health diagnosis.")
                 Caption("Needs vary with health, medication, climate, activity, and pregnancy. Set your own targets when appropriate.")
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }

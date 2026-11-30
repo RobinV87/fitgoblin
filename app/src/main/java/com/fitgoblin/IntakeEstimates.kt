@@ -28,13 +28,27 @@ internal fun targetsForDay(profile: UserProfile, weights: List<WeightEntry>, day
     }
     val age = profile.ageYears
     val height = profile.heightCm
-    val estimatedCalories = if (
+    val maintenance = if (
         weight != null && weight.isFinite() && weight > 0 && height != null && height in 80.0..250.0 &&
         age != null && age in 18..120 && factor != null && sexConstant != null
     ) {
         val result = (10 * weight + 6.25 * height - 5 * age + sexConstant) * factor
-        result.takeIf { it in 1.0..100_000.0 }?.roundToInt()
+        result.takeIf { it in 1.0..100_000.0 }
     } else null
+
+    // A modest adjustment follows the target weight. Do not suggest a deficit
+    // for an underweight adult; estimates remain approximations, not advice.
+    val goal = profile.goalKg?.takeIf { it.isFinite() && it > 0 }
+    val bmi = bodyMassIndex(weight, height)
+    val adjustment = if (maintenance != null && weight != null && goal != null) {
+        val step = minOf(maintenance * 0.10, 250.0)
+        when {
+            goal < weight - 0.1 && bmi != null && bmi >= 18.5 -> -step
+            goal > weight + 0.1 -> step
+            else -> 0.0
+        }
+    } else 0.0
+    val estimatedCalories = maintenance?.let { (it + adjustment).roundToInt() }
 
     // Adult reference for drinks in moderate conditions; water logged here is only one source.
     val drinkReference = if (age != null && age in 18..120) when (profile.estimateSex) {
@@ -46,7 +60,9 @@ internal fun targetsForDay(profile: UserProfile, weights: List<WeightEntry>, day
     return IntakeTargets(
         calories = profile.calorieTargetKcal ?: estimatedCalories,
         water = profile.waterTargetMl ?: drinkReference,
-        calorieSource = if (profile.calorieTargetKcal != null) "Your target" else estimatedCalories?.let { "Maintenance estimate" },
+        calorieSource = if (profile.calorieTargetKcal != null) "Your target" else estimatedCalories?.let {
+            when { adjustment < 0 -> "Weight-goal estimate"; adjustment > 0 -> "Weight-goal estimate"; else -> "Maintenance estimate" }
+        },
         waterSource = if (profile.waterTargetMl != null) "Your target" else drinkReference?.let { "General drinks reference" },
     )
 }

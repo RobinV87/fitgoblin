@@ -39,7 +39,7 @@ internal fun bandColor(band: IntakeBand): Color = when (band) {
 internal fun IntakeIndicator(amount: Double?, target: Int?, unit: String, prefix: String = "") {
     val actual = amount?.let { formatStat(it, unit) } ?: "No entries"
     if (target == null || target <= 0) {
-        Text("$prefix$actual · Set a target in Profile", style = MaterialTheme.typography.bodySmall)
+        Text("$prefix$actual · Add profile details for an estimate", style = MaterialTheme.typography.bodySmall)
         return
     }
     if (amount == null) {
