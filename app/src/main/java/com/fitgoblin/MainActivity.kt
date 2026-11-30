@@ -131,10 +131,11 @@ private fun FitGoblinTabs(profile: UserProfile, records: Records, model: FitGobl
             }
             composable(Tab.Achievements.name) { AchievementsScreen(records) }
             composable(Tab.Profile.name) {
-                ProfileForm(profile, saving, Modifier.padding(horizontal = 12.dp)) { updated, _, done ->
+                ProfileForm(profile, saving, Modifier.padding(horizontal = 12.dp), openExport = { nav.navigate("Export") }) { updated, _, done ->
                     model.saveProfile(updated, null, false, done)
                 }
             }
+            composable("Export") { ExportScreen(records, onBack = { nav.popBackStack() }) }
         }
     }
     if (profile.trackWeight && editorRevision == weightRevision && (editorId == 0L || editing != null)) {

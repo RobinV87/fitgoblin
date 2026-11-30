@@ -32,6 +32,7 @@ Milestones are implemented in order. Check off work after verification.
 - [x] Date-filtered progress charts and daily history for weight, movement, water, steps, sleep, food, and body measurements.
 - [ ] Weekly and monthly reports.
 - [ ] Validated backup/restore, CSV export and deletion.
+- [x] Selectable, date-filtered CSV export for external analysis (not a backup).
 
 ## Milestone 5 — Adventure
 - [x] Lightweight record-based goblin journey with levels and story stops.

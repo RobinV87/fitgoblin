@@ -18,6 +18,7 @@ internal fun ProfileForm(
     profile: UserProfile?,
     saving: Boolean,
     modifier: Modifier = Modifier.safeDrawingPadding(),
+    openExport: (() -> Unit)? = null,
     save: (UserProfile, Double?, (Boolean) -> Unit) -> Unit,
 ) {
     val onboarding = profile == null
@@ -151,6 +152,11 @@ internal fun ProfileForm(
                 }, enabled = !saving, modifier = Modifier.fillMaxWidth()) {
                     Text(if (onboarding) "Start adventure" else "Save settings")
                 }
+            }
+            if (!onboarding && openExport != null) Panel(Modifier.fillMaxWidth()) {
+                Heading(Icons.Rounded.FileDownload, "Export health data")
+                Caption("Choose dates and records to save for analysis.")
+                TextButton(onClick = openExport) { Text("Export data") }
             }
             if (!onboarding) AppUpdatePanel()
         }
