@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added regular and electric bike ride types, assistance-aware estimated calories, and separate ride charts.
 - Added date-filtered CSV export with selectable record types and optional profile context for analysis.
 - Clarified the intake pace labels, including the green range, without changing its calculation.
 - Compare today's logged food and water with a labelled example daytime pace, while retaining daily targets and full-day comparisons for past dates.

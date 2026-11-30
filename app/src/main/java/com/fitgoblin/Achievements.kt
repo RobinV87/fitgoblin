@@ -30,7 +30,7 @@ internal fun achievementGroups(records: Records, today: Long): List<AchievementG
             Achievement("First adventure", "Log a walk, bike ride or lifting session.", workoutDays, 1, false),
             Achievement("Moving forward", "Log any training on 5 different days.", workoutDays, 5),
             Achievement("Trail walker", "Log walking on 5 different days.", activityDays(ActivityKind.Walking), 5),
-            Achievement("Road rider", "Log cycling on 5 different days.", activityDays(ActivityKind.Cycling), 5),
+            Achievement("Road rider", "Log cycling on 5 different days.", count(activities.filter { it.kind.isCycling() }.map { it.day }), 5),
             Achievement("Iron goblin", "Log weight lifting on 5 different days.", activityDays(ActivityKind.Lifting), 5),
         )))
         add(AchievementGroup("Everyday habits", listOf(

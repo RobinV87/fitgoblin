@@ -37,7 +37,7 @@ internal fun ProgressScreen(profile: UserProfile, records: Records, openLog: (St
         "Body" to listOf(StatMetric.Weight, StatMetric.Waist, StatMetric.Chest, StatMetric.Hips, StatMetric.UpperArm, StatMetric.Thigh, StatMetric.BodyFat),
         "Habits" to listOf(StatMetric.Water, StatMetric.Sleep),
         "Nutrition" to listOf(StatMetric.Energy, StatMetric.Protein, StatMetric.Carbs, StatMetric.Fat),
-        "Training" to listOf(StatMetric.Activity, StatMetric.Cycling, StatMetric.Lifting, StatMetric.Walking, StatMetric.Steps),
+        "Training" to listOf(StatMetric.Activity, StatMetric.Cycling, StatMetric.RegularCycling, StatMetric.ElectricCycling, StatMetric.Lifting, StatMetric.Walking, StatMetric.Steps),
     )
     val activeGroup = groups.entries.first { metric in it.value }
     val available = activeGroup.value.filter { profile.trackWeight || it != StatMetric.Weight }
@@ -117,7 +117,7 @@ internal fun ProgressScreen(profile: UserProfile, records: Records, openLog: (St
                 }
             }
             StatSummary("Days logged", "${days.size}")
-            StatSummary(if (metric in listOf(StatMetric.Activity, StatMetric.Cycling, StatMetric.Lifting, StatMetric.Walking)) "Sessions" else "Entries",
+            StatSummary(if (metric in listOf(StatMetric.Activity, StatMetric.Cycling, StatMetric.RegularCycling, StatMetric.ElectricCycling, StatMetric.Lifting, StatMetric.Walking)) "Sessions" else "Entries",
                 "${days.sumOf { it.entries.toLong() }}")
             if (metric in listOf(StatMetric.Protein, StatMetric.Carbs, StatMetric.Fat)) {
                 Caption("Totals include the macro values entered for food.")

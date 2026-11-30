@@ -30,7 +30,7 @@ internal val overviewGroups = linkedMapOf(
     "Body" to listOf(StatMetric.Weight, StatMetric.Waist, StatMetric.Chest, StatMetric.Hips, StatMetric.UpperArm, StatMetric.Thigh, StatMetric.BodyFat),
     "Habits" to listOf(StatMetric.Water, StatMetric.Sleep),
     "Nutrition" to listOf(StatMetric.Energy, StatMetric.Protein, StatMetric.Carbs, StatMetric.Fat),
-    "Training" to listOf(StatMetric.Activity, StatMetric.Cycling, StatMetric.Lifting, StatMetric.Walking, StatMetric.Steps),
+    "Training" to listOf(StatMetric.Activity, StatMetric.Cycling, StatMetric.RegularCycling, StatMetric.ElectricCycling, StatMetric.Lifting, StatMetric.Walking, StatMetric.Steps),
 )
 
 @Composable

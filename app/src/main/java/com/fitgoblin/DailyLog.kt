@@ -67,9 +67,18 @@ internal fun DailyTracking(day: Long, records: Records, model: FitGoblinViewMode
         Heading(Icons.AutoMirrored.Rounded.DirectionsWalk, "Activity")
         if (activities.isEmpty()) Caption("No activities logged for this day.")
         else Text("${activities.sumOf { it.minutes.toLong() }} min logged")
+        val cycling = activities.filter { it.kind.isCycling() }
+        val estimated = cycling.mapNotNull { cyclingCalories(it, records.profile, records.weights) }
+        if (estimated.isNotEmpty()) Caption("Cycling: ~${estimated.sumOf { it.toLong() }} kcal total estimate${if (estimated.size < cycling.size) " · some rides missing estimates" else ""}", Ink)
+        if (cycling.isNotEmpty()) Caption("Estimated total energy, including rest. Assistance, effort and terrain change the result; not added to your food target.")
         Button(enabled = !saving, onClick = { open(EntryType.Activity) }) { Text("Log activity") }
         activities.forEach { entry ->
-            DailyEntryRow("${entry.kind.label} · ${entry.minutes} min", entry.notes, "Edit ${entry.kind.label}", saving) {
+            val estimate = cyclingCalories(entry, records.profile, records.weights)
+            val details = listOfNotNull(
+                if (!entry.kind.isCycling()) null else if (estimate != null) "~$estimate kcal estimated total" else if (entry.kind == ActivityKind.Cycling) "Edit to select bike type for an estimate" else if (records.profile?.trackWeight != true) "Enable weight tracking for an estimate" else "Log your weight on or before this day for an estimate",
+                entry.notes.takeIf { it.isNotBlank() },
+            ).joinToString(" · ")
+            DailyEntryRow("${entry.kind.label} · ${entry.minutes} min", details, "Edit ${entry.kind.label}", saving) {
                 open(EntryType.Activity, entry.id)
             }
         }
@@ -129,7 +138,7 @@ private fun DailyEntryEditor(
     val isWater = type == EntryType.Water
     val name = if (isWater) "water entry" else "activity"
     var amount by rememberSaveable { mutableStateOf((water?.milliliters ?: activity?.minutes)?.toString().orEmpty()) }
-    var kind by rememberSaveable { mutableStateOf(activity?.kind ?: ActivityKind.Cycling) }
+    var kind by rememberSaveable { mutableStateOf(activity?.kind ?: ActivityKind.RegularCycling) }
     var notes by rememberSaveable { mutableStateOf(activity?.notes.orEmpty()) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
@@ -153,7 +162,7 @@ private fun DailyEntryEditor(
                         Box {
                             OutlinedButton(enabled = !saving, onClick = { expanded = true }) { Text("Activity type · ${kind.label}") }
                             DropdownMenu(expanded, { expanded = false }) {
-                                ActivityKind.entries.forEach { choice ->
+                                ActivityKind.entries.filter { it != ActivityKind.Cycling }.forEach { choice ->
                                     DropdownMenuItem(text = { Text(choice.label) }, onClick = {
                                         kind = choice
                                         expanded = false
@@ -161,6 +170,7 @@ private fun DailyEntryEditor(
                                 }
                             }
                         }
+                        if (kind.isCycling()) Caption("Calories use your logged weight and duration. Choose the closest assistance level; regular cycling assumes moderate effort. Estimates include resting energy and can vary widely.")
                     }
                     OutlinedTextField(
                         amount, { amount = it }, enabled = !saving, singleLine = true, modifier = Modifier.fillMaxWidth(),

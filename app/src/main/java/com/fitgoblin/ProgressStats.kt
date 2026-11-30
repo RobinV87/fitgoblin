@@ -8,6 +8,8 @@ internal enum class StatMetric(val label: String, val unit: String, val total: B
     Water("Water", "mL"),
     Activity("All activity", "min"),
     Cycling("Cycling", "min"),
+    RegularCycling("Regular bike", "min"),
+    ElectricCycling("E-bike", "min"),
     Lifting("Weight lifting", "min"),
     Walking("Walking", "min"),
     Sleep("Sleep", "min"),
@@ -55,14 +57,15 @@ internal fun statDays(records: Records, metric: StatMetric): List<StatDay> = whe
     StatMetric.Water -> records.water.groupBy { it.day }.map { (day, entries) ->
         StatDay(day, entries.sumOf { it.milliliters.toLong() }.toDouble(), entries.size)
     }
-    StatMetric.Activity, StatMetric.Walking, StatMetric.Cycling, StatMetric.Lifting -> {
-        val kind = when (metric) {
-            StatMetric.Walking -> ActivityKind.Walking
-            StatMetric.Cycling -> ActivityKind.Cycling
-            StatMetric.Lifting -> ActivityKind.Lifting
-            else -> null
-        }
-        records.activities.filter { kind == null || it.kind == kind }.groupBy { it.day }.map { (day, entries) ->
+    StatMetric.Activity, StatMetric.Walking, StatMetric.Cycling, StatMetric.RegularCycling, StatMetric.ElectricCycling, StatMetric.Lifting -> {
+        records.activities.filter { entry -> when (metric) {
+            StatMetric.Walking -> entry.kind == ActivityKind.Walking
+            StatMetric.Cycling -> entry.kind.isCycling()
+            StatMetric.RegularCycling -> entry.kind == ActivityKind.RegularCycling
+            StatMetric.ElectricCycling -> entry.kind == ActivityKind.ElectricCyclingLight || entry.kind == ActivityKind.ElectricCyclingHigh
+            StatMetric.Lifting -> entry.kind == ActivityKind.Lifting
+            else -> true
+        } }.groupBy { it.day }.map { (day, entries) ->
             StatDay(day, entries.sumOf { it.minutes.toLong() }.toDouble(), entries.size)
         }
     }

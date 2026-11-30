@@ -5,10 +5,16 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 internal enum class ActivityKind(val label: String) {
-    Cycling("Cycling"),
+    Cycling("Cycling · bike type not set"),
+    RegularCycling("Regular bike · moderate effort"),
+    ElectricCyclingLight("E-bike · light assistance"),
+    ElectricCyclingHigh("E-bike · high assistance"),
     Lifting("Weight lifting"),
     Walking("Walking"),
 }
+
+internal fun ActivityKind.isCycling(): Boolean = this in setOf(ActivityKind.Cycling, ActivityKind.RegularCycling,
+    ActivityKind.ElectricCyclingLight, ActivityKind.ElectricCyclingHigh)
 
 @Entity(indices = [Index(value = ["day", "recordedAt"])])
 internal data class WaterEntry(
