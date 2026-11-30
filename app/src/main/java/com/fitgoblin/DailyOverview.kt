@@ -30,7 +30,7 @@ internal val overviewGroups = linkedMapOf(
     "Body" to listOf(StatMetric.Weight, StatMetric.Waist, StatMetric.Chest, StatMetric.Hips, StatMetric.UpperArm, StatMetric.Thigh, StatMetric.BodyFat),
     "Habits" to listOf(StatMetric.Water, StatMetric.Sleep),
     "Nutrition" to listOf(StatMetric.Energy, StatMetric.Protein, StatMetric.Carbs, StatMetric.Fat),
-    "Training" to listOf(StatMetric.Activity, StatMetric.Cycling, StatMetric.RegularCycling, StatMetric.ElectricCycling, StatMetric.Lifting, StatMetric.Walking, StatMetric.Steps),
+    "Training" to listOf(StatMetric.Activity, StatMetric.CyclingDistance, StatMetric.Cycling, StatMetric.RegularCycling, StatMetric.ElectricCycling, StatMetric.Lifting, StatMetric.Walking, StatMetric.Steps),
 )
 
 @Composable
@@ -76,9 +76,9 @@ internal fun DailyOverview(profile: UserProfile, records: Records, onMetric: (St
                 visible.forEach { metric ->
                     val series = allSeries.getValue(metric)
                     val value = series[day]
-                    val unit = if (metric == StatMetric.Weight && profile.imperial) "lb" else metric.unit
+                    val unit = if (metric == StatMetric.Weight && profile.imperial) "lb" else if (metric == StatMetric.CyclingDistance && profile.imperial) "mi" else metric.unit
                     val shown = value?.let {
-                        val converted = if (metric == StatMetric.Weight) displayWeight(it.value, profile.imperial) else it.value
+                        val converted = if (metric == StatMetric.Weight) displayWeight(it.value, profile.imperial) else if (metric == StatMetric.CyclingDistance && profile.imperial) it.value / 1.609344 else it.value
                         formatStat(converted, unit) + if (it.incomplete) " · partial" else ""
                     } ?: "—"
                     val tint = when (group) {

@@ -37,7 +37,7 @@ internal fun ProgressScreen(profile: UserProfile, records: Records, openLog: (St
         "Body" to listOf(StatMetric.Weight, StatMetric.Waist, StatMetric.Chest, StatMetric.Hips, StatMetric.UpperArm, StatMetric.Thigh, StatMetric.BodyFat),
         "Habits" to listOf(StatMetric.Water, StatMetric.Sleep),
         "Nutrition" to listOf(StatMetric.Energy, StatMetric.Protein, StatMetric.Carbs, StatMetric.Fat),
-        "Training" to listOf(StatMetric.Activity, StatMetric.Cycling, StatMetric.RegularCycling, StatMetric.ElectricCycling, StatMetric.Lifting, StatMetric.Walking, StatMetric.Steps),
+        "Training" to listOf(StatMetric.Activity, StatMetric.CyclingDistance, StatMetric.Cycling, StatMetric.RegularCycling, StatMetric.ElectricCycling, StatMetric.Lifting, StatMetric.Walking, StatMetric.Steps),
     )
     val activeGroup = groups.entries.first { metric in it.value }
     val available = activeGroup.value.filter { profile.trackWeight || it != StatMetric.Weight }
@@ -48,9 +48,9 @@ internal fun ProgressScreen(profile: UserProfile, records: Records, openLog: (St
     val start = rangeStart ?: allDays.firstOrNull { it.day <= end }?.day ?: end
     val days = remember(allDays, start, end) { allDays.filter { it.day in start..end } }
     val charts = remember(days, start, end, metric) { statBuckets(days, start, end, metric.total) }
-    val unit = if (metric == StatMetric.Weight && profile.imperial) "lb" else metric.unit
+    val unit = if (metric == StatMetric.Weight && profile.imperial) "lb" else if (metric == StatMetric.CyclingDistance && profile.imperial) "mi" else metric.unit
     val display: (Double) -> String = { value ->
-        val shown = if (metric == StatMetric.Weight) displayWeight(value, profile.imperial) else value
+        val shown = if (metric == StatMetric.Weight) displayWeight(value, profile.imperial) else if (metric == StatMetric.CyclingDistance && profile.imperial) value / 1.609344 else value
         formatStat(shown, unit)
     }
     Heading(Icons.Rounded.BarChart, "Progress", large = true, tint = Ink)
@@ -123,7 +123,7 @@ internal fun ProgressScreen(profile: UserProfile, records: Records, openLog: (St
                 Caption("Totals include the macro values entered for food.")
             }
             if (days.any { it.incomplete }) {
-                Caption("Some food entries have no value for this macro. Totals are partial.")
+                Caption("Some entries have no value for this metric. Totals are partial.")
             }
             if (charts.any { it.start != it.end }) {
                 Caption(if (metric.total) "Each bar shows a period total." else "Each point shows the average of daily readings in its period.")
@@ -158,12 +158,12 @@ internal fun ProgressScreen(profile: UserProfile, records: Records, openLog: (St
                 val series = remember(records, start, end, item) {
                     statDays(records, item).filter { it.day in start..end }
                 }
-                val itemUnit = if (item == StatMetric.Weight && profile.imperial) "lb" else item.unit
+                val itemUnit = if (item == StatMetric.Weight && profile.imperial) "lb" else if (item == StatMetric.CyclingDistance && profile.imperial) "mi" else item.unit
                 val value = if (series.isEmpty()) {
                     "No entries"
                 } else {
                     val amount = if (item.total) series.sumOf { it.value } else series.last().value
-                    formatStat(if (item == StatMetric.Weight) displayWeight(amount, profile.imperial) else amount, itemUnit)
+                    formatStat(if (item == StatMetric.Weight) displayWeight(amount, profile.imperial) else if (item == StatMetric.CyclingDistance && profile.imperial) amount / 1.609344 else amount, itemUnit)
                 }
                 TextButton(onClick = { selection = item }, modifier = Modifier.fillMaxWidth()) {
                     Text(item.label, modifier = Modifier.weight(1f))

@@ -20,6 +20,25 @@ class DatabaseTest {
         FitGoblinDatabase::class.java,
     )
 
+    @Test fun migratesExistingCyclingWithoutInventingDistance(): Unit = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val file = "test-${UUID.randomUUID()}.db"
+        try {
+            migrations.createDatabase(file, 4).use { old ->
+                old.execSQL("INSERT INTO ActivityEntry (id, day, recordedAt, kind, minutes, notes) VALUES (1, 2, 100, 'ElectricCyclingHigh', 30, 'ride')")
+            }
+            val database = Room.databaseBuilder(context, FitGoblinDatabase::class.java, file).build()
+            try {
+                val dao = database.records()
+                val ride = dao.activities().first().single()
+                assertEquals(30, ride.minutes)
+                assertNull(ride.distanceKm)
+                dao.saveActivity(ride.copy(distanceKm = 12.5))
+                assertEquals(12.5, dao.activities().first().single().distanceKm!!, 0.0001)
+            } finally { database.close() }
+        } finally { context.deleteDatabase(file) }
+    }
+
     @Test fun migratesWeighInsAndStoresDailyTracking(): Unit = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val file = "test-${UUID.randomUUID()}.db"

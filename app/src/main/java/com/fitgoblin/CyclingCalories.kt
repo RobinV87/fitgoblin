@@ -10,10 +10,16 @@ internal fun cyclingCalories(entry: ActivityEntry, profile: UserProfile?, weight
         ActivityKind.ElectricCyclingHigh -> 4.0
         else -> return null
     }
-    if (profile?.trackWeight != true || entry.minutes !in 1..1440) return null
+    val minutes = when {
+        entry.minutes in 1..1440 -> entry.minutes.toDouble()
+        entry.minutes == 0 && entry.kind == ActivityKind.ElectricCyclingHigh && entry.distanceKm != null &&
+            entry.distanceKm.isFinite() && entry.distanceKm > 0.0 -> entry.distanceKm / 25.5 * 60
+        else -> return null
+    }
+    if (profile?.trackWeight != true) return null
     val kg = weights.asSequence().filter { it.day <= entry.day }
         .maxWithOrNull(compareBy<WeightEntry>({ it.day }, { it.recordedAt }, { it.id }))?.kg ?: return null
     if (!kg.isFinite() || kg <= 0.0) return null
-    val calories = met * 3.5 * kg / 200.0 * entry.minutes
+    val calories = met * 3.5 * kg / 200.0 * minutes
     return calories.takeIf { it.isFinite() && it <= Int.MAX_VALUE }?.roundToInt()
 }

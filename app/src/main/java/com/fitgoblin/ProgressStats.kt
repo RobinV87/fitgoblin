@@ -8,6 +8,7 @@ internal enum class StatMetric(val label: String, val unit: String, val total: B
     Water("Water", "mL"),
     Activity("All activity", "min"),
     Cycling("Cycling", "min"),
+    CyclingDistance("Cycling distance", "km"),
     RegularCycling("Regular bike", "min"),
     ElectricCycling("E-bike", "min"),
     Lifting("Weight lifting", "min"),
@@ -57,6 +58,10 @@ internal fun statDays(records: Records, metric: StatMetric): List<StatDay> = whe
     StatMetric.Water -> records.water.groupBy { it.day }.map { (day, entries) ->
         StatDay(day, entries.sumOf { it.milliliters.toLong() }.toDouble(), entries.size)
     }
+    StatMetric.CyclingDistance -> records.activities.filter { it.kind.isCycling() }.groupBy { it.day }.mapNotNull { (day, entries) ->
+        val distances = entries.mapNotNull { it.distanceKm }
+        if (distances.isEmpty()) null else StatDay(day, distances.sum(), distances.size, distances.size < entries.size)
+    }
     StatMetric.Activity, StatMetric.Walking, StatMetric.Cycling, StatMetric.RegularCycling, StatMetric.ElectricCycling, StatMetric.Lifting -> {
         records.activities.filter { entry -> when (metric) {
             StatMetric.Walking -> entry.kind == ActivityKind.Walking
@@ -65,8 +70,9 @@ internal fun statDays(records: Records, metric: StatMetric): List<StatDay> = whe
             StatMetric.ElectricCycling -> entry.kind == ActivityKind.ElectricCyclingLight || entry.kind == ActivityKind.ElectricCyclingHigh
             StatMetric.Lifting -> entry.kind == ActivityKind.Lifting
             else -> true
-        } }.groupBy { it.day }.map { (day, entries) ->
-            StatDay(day, entries.sumOf { it.minutes.toLong() }.toDouble(), entries.size)
+        } }.groupBy { it.day }.mapNotNull { (day, entries) ->
+            val known = entries.filter { it.minutes > 0 }
+            if (known.isEmpty()) null else StatDay(day, known.sumOf { it.minutes.toLong() }.toDouble(), known.size, known.size < entries.size)
         }
     }
     StatMetric.Protein -> macroDays(records.health) { it.protein }
