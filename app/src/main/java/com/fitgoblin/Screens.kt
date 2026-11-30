@@ -30,6 +30,11 @@ internal fun HomeScreen(
     health: List<HealthEntry>,
     adventure: AdventureProgress,
     add: () -> Unit,
+    addWater: () -> Unit,
+    addFood: () -> Unit,
+    addRide: () -> Unit,
+    saving: Boolean,
+    quickMessage: String?,
     openHabits: () -> Unit,
     openTraining: () -> Unit,
 ) = Screen {
@@ -49,6 +54,18 @@ internal fun HomeScreen(
     val current = weights.firstOrNull()?.kg
     val baseline = weights.lastOrNull()?.kg
     GoblinHeader(profile.name, goalProgress(baseline, current, profile.goalKg), adventure.level)
+    Panel(Modifier.fillMaxWidth()) {
+        Heading(Icons.Rounded.Bolt, "Quick actions")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = addWater, enabled = !saving, modifier = Modifier.weight(1f)) { Text("+250 mL") }
+            OutlinedButton(onClick = addFood, modifier = Modifier.weight(1f)) { Text("Log food") }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (profile.trackWeight) OutlinedButton(onClick = add, modifier = Modifier.weight(1f)) { Text("Log weight") }
+            OutlinedButton(onClick = addRide, modifier = Modifier.weight(1f)) { Text("Log ride") }
+        }
+        quickMessage?.let { Caption(it) }
+    }
     val today = rememberIntakeNow().toLocalDate().toEpochDay()
     val waterToday = water.filter { it.day == today }
     val activitiesToday = activities.filter { it.day == today }
@@ -125,6 +142,7 @@ internal fun LogScreen(
     model: FitGoblinViewModel,
     saving: Boolean,
     training: Boolean,
+    quickAction: Boolean = false,
     add: (Long) -> Unit,
     edit: (WeightEntry) -> Unit,
 ) = Screen {
@@ -163,8 +181,8 @@ internal fun LogScreen(
         Panel(Modifier.fillMaxWidth()) { Caption("Weight tracking is off. You can turn it on in Profile.") }
     }
     if (date != today) TextButton(onClick = { day = today.toEpochDay() }) { Text("Back to today") }
-    DailyTracking(day, records, model, saving, training)
-    HealthTracking(day, records, model, saving, training)
+    DailyTracking(day, records, model, saving, training, quickActivity = training && quickAction)
+    HealthTracking(day, records, model, saving, training, quickFood = !training && quickAction)
     val history = if (training) {
         records.activities.map { it.day } + records.health.filter { it.kind == HealthKind.Steps }.map { it.day }
     } else {

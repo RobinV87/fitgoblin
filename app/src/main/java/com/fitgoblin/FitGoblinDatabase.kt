@@ -75,6 +75,37 @@ internal interface FitGoblinDao {
     @Upsert suspend fun saveFood(food: SavedFood)
     @Delete suspend fun deleteFood(food: SavedFood)
 
+    @Query("SELECT * FROM UserProfile WHERE id = 1") suspend fun snapshotProfile(): UserProfile?
+    @Query("SELECT * FROM WeightEntry") suspend fun snapshotWeights(): List<WeightEntry>
+    @Query("SELECT * FROM WaterEntry") suspend fun snapshotWater(): List<WaterEntry>
+    @Query("SELECT * FROM ActivityEntry") suspend fun snapshotActivities(): List<ActivityEntry>
+    @Query("SELECT * FROM HealthEntry") suspend fun snapshotHealth(): List<HealthEntry>
+    @Query("SELECT * FROM SavedFood") suspend fun snapshotFoods(): List<SavedFood>
+    @Query("DELETE FROM UserProfile") suspend fun clearProfile()
+    @Query("DELETE FROM WeightEntry") suspend fun clearWeights()
+    @Query("DELETE FROM WaterEntry") suspend fun clearWater()
+    @Query("DELETE FROM ActivityEntry") suspend fun clearActivities()
+    @Query("DELETE FROM HealthEntry") suspend fun clearHealth()
+    @Query("DELETE FROM SavedFood") suspend fun clearFoods()
+    @Insert suspend fun insertWeights(entries: List<WeightEntry>)
+    @Insert suspend fun insertWater(entries: List<WaterEntry>)
+    @Insert suspend fun insertActivities(entries: List<ActivityEntry>)
+    @Insert suspend fun insertHealth(entries: List<HealthEntry>)
+    @Insert suspend fun insertFoods(entries: List<SavedFood>)
+
+    @Transaction
+    suspend fun backupSnapshot(): Records = Records(snapshotProfile(), snapshotWeights(), snapshotWater(),
+        snapshotActivities(), snapshotHealth(), snapshotFoods())
+
+    @Transaction
+    suspend fun replaceFromBackup(records: Records) {
+        val profile = requireNotNull(records.profile)
+        clearProfile(); clearWeights(); clearWater(); clearActivities(); clearHealth(); clearFoods()
+        saveProfile(profile)
+        insertWeights(records.weights); insertWater(records.water); insertActivities(records.activities)
+        insertHealth(records.health); insertFoods(records.savedFoods)
+    }
+
     @Transaction
     suspend fun finishOnboarding(profile: UserProfile, initialWeight: WeightEntry?) {
         saveProfile(profile)

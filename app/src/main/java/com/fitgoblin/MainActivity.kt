@@ -53,7 +53,9 @@ private enum class Tab(val title: String, val icon: ImageVector) {
 private fun FitGoblin(model: FitGoblinViewModel = viewModel()) {
     val result by model.records.collectAsStateWithLifecycle()
     val saving by model.saving.collectAsStateWithLifecycle()
+    val restoreRevision by model.restoreRevision.collectAsStateWithLifecycle()
     val records = result?.getOrNull()
+    var onboardingBackup by rememberSaveable { mutableStateOf(false) }
     Surface(Modifier.fillMaxSize(), color = Charcoal) {
         when {
             result == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -67,10 +69,11 @@ private fun FitGoblin(model: FitGoblinViewModel = viewModel()) {
                 Text("Couldn’t open your local records.")
                 TextButton(onClick = model::retry) { Text("Try again") }
             }
-            records.profile == null -> ProfileForm(null, saving) { profile, weight, done ->
+            records.profile == null && onboardingBackup -> BackupScreen(model, false, { onboardingBackup = false }, { onboardingBackup = false })
+            records.profile == null -> ProfileForm(null, saving, openBackup = { onboardingBackup = true }) { profile, weight, done ->
                 model.saveProfile(profile, weight?.let { newWeight(it) }, true, done)
             }
-            else -> FitGoblinTabs(records.profile, records, model, saving)
+            else -> key(restoreRevision) { FitGoblinTabs(records.profile, records, model, saving) }
         }
     }
 }
@@ -92,6 +95,7 @@ private fun FitGoblinTabs(profile: UserProfile, records: Records, model: FitGobl
         editorId = 0L
     }
     val addWeight = { addOnDay(LocalDate.now().toEpochDay()) }
+    var quickMessage by rememberSaveable { mutableStateOf<String?>(null) }
     val openTab: (Tab) -> Unit = { tab ->
         nav.navigate(tab.name) {
             popUpTo(nav.graph.findStartDestination().id) { saveState = true }
@@ -101,26 +105,43 @@ private fun FitGoblinTabs(profile: UserProfile, records: Records, model: FitGobl
     }
     Scaffold(
         containerColor = Charcoal,
-        bottomBar = { FitGoblinNavigation(destination?.destination?.route, openTab) },
+        bottomBar = { FitGoblinNavigation(when (destination?.destination?.route) { "QuickFood" -> Tab.Habits.name; "QuickRide" -> Tab.Training.name; "Backup", "Export" -> Tab.Profile.name; else -> destination?.destination?.route }, openTab) },
     ) { padding ->
         NavHost(nav, startDestination = Tab.Home.name, modifier = Modifier.padding(padding)) {
             composable(Tab.Home.name) {
                 HomeScreen(
                     profile, visibleWeights, records.water, records.activities, records.health,
                     adventureProgress(records, LocalDate.now().toEpochDay()), addWeight,
+                    addWater = {
+                        quickMessage = null
+                        model.saveWater(WaterEntry(day = LocalDate.now().toEpochDay(), recordedAt = System.currentTimeMillis(), milliliters = 250)) {
+                            quickMessage = if (it) "Added 250 mL of water." else "Couldn’t log water. Try again."
+                        }
+                    }, addFood = { nav.navigate("QuickFood") }, addRide = { nav.navigate("QuickRide") },
+                    saving = saving, quickMessage = quickMessage,
                     openHabits = { openTab(Tab.Habits) }, openTraining = { openTab(Tab.Training) },
                 )
             }
             composable(Tab.Habits.name) {
-                LogScreen(profile, visibleWeights, records, model, saving, training = false, addOnDay) {
+                LogScreen(profile, visibleWeights, records, model, saving, training = false, add = addOnDay) {
                     editorRevision = weightRevision
                     editorId = it.id
                 }
             }
             composable(Tab.Training.name) {
-                LogScreen(profile, visibleWeights, records, model, saving, training = true, addOnDay) {
+                LogScreen(profile, visibleWeights, records, model, saving, training = true, add = addOnDay) {
                     editorRevision = weightRevision
                     editorId = it.id
+                }
+            }
+            composable("QuickFood") {
+                LogScreen(profile, visibleWeights, records, model, saving, training = false, quickAction = true, add = addOnDay) {
+                    editorRevision = weightRevision; editorId = it.id
+                }
+            }
+            composable("QuickRide") {
+                LogScreen(profile, visibleWeights, records, model, saving, training = true, quickAction = true, add = addOnDay) {
+                    editorRevision = weightRevision; editorId = it.id
                 }
             }
             composable(Tab.Progress.name) {
@@ -131,11 +152,12 @@ private fun FitGoblinTabs(profile: UserProfile, records: Records, model: FitGobl
             }
             composable(Tab.Achievements.name) { AchievementsScreen(records) }
             composable(Tab.Profile.name) {
-                ProfileForm(profile, saving, Modifier.padding(horizontal = 12.dp), openExport = { nav.navigate("Export") }) { updated, _, done ->
+                ProfileForm(profile, saving, Modifier.padding(horizontal = 12.dp), openExport = { nav.navigate("Export") }, openBackup = { nav.navigate("Backup") }) { updated, _, done ->
                     model.saveProfile(updated, null, false, done)
                 }
             }
             composable("Export") { ExportScreen(records, onBack = { nav.popBackStack() }) }
+            composable("Backup") { BackupScreen(model, true, { nav.popBackStack() }, {}) }
         }
     }
     if (profile.trackWeight && editorRevision == weightRevision && (editorId == 0L || editing != null)) {

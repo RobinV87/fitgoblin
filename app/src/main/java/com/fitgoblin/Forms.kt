@@ -19,6 +19,7 @@ internal fun ProfileForm(
     saving: Boolean,
     modifier: Modifier = Modifier.safeDrawingPadding(),
     openExport: (() -> Unit)? = null,
+    openBackup: (() -> Unit)? = null,
     save: (UserProfile, Double?, (Boolean) -> Unit) -> Unit,
 ) {
     val onboarding = profile == null
@@ -169,6 +170,11 @@ internal fun ProfileForm(
                 }, enabled = !saving, modifier = Modifier.fillMaxWidth()) {
                     Text(if (onboarding) "Start adventure" else "Save settings")
                 }
+            }
+            if (openBackup != null) Panel(Modifier.fillMaxWidth()) {
+                Heading(Icons.Rounded.Backup, "Backup and restore")
+                Caption(if (onboarding) "Restore your existing FitGoblin data from a backup." else "Save or restore your local profile, logs and saved meals.")
+                TextButton(onClick = openBackup) { Text(if (onboarding) "Restore backup" else "Backup and restore") }
             }
             if (!onboarding && openExport != null) Panel(Modifier.fillMaxWidth()) {
                 Heading(Icons.Rounded.FileDownload, "Export health data")
