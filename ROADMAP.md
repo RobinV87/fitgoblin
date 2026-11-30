@@ -13,6 +13,7 @@ Milestones are implemented in order. Check off work after verification.
 
 ## Milestone 2 — Daily health tracking
 - [ ] Food diary, custom products, nutrition totals and saved meals.
+- [x] Save logged foods or a day's combined foods as reusable meals.
 - [x] Water quick adds, custom amounts, and daily history.
 - [x] Manual activity tracking for cycling, weight lifting, and walking.
 - [x] Regular and electric bike logging with rough energy estimates.
@@ -33,6 +34,7 @@ Milestones are implemented in order. Check off work after verification.
 - [x] Adult profile-based intake references, adjustable targets, and BMI.
 - [x] Date-filtered progress charts and daily history for weight, movement, water, steps, sleep, food, and body measurements.
 - [ ] Weekly and monthly reports.
+- [x] Seven-day health summaries with logged-day coverage.
 - [ ] Validated backup/restore, CSV export and deletion.
 - [x] Selectable, date-filtered CSV export for external analysis (not a backup).
 

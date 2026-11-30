@@ -7,6 +7,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -25,6 +26,9 @@ internal fun HealthTracking(day: Long, records: Records, model: FitGoblinViewMod
     var openedAt by rememberSaveable(day) { mutableLongStateOf(revision) }
     var editing by rememberSaveable(day) { mutableStateOf<Long?>(null) }
     var selectedKind by rememberSaveable(day) { mutableStateOf(HealthKind.Food) }
+    var foodTemplate by remember { mutableStateOf<SavedFood?>(null) }
+    var removeTemplate by remember { mutableStateOf<SavedFood?>(null) }
+    var foodMessage by remember { mutableStateOf<String?>(null) }
     fun open(id: Long, kind: HealthKind) {
         openedAt = revision
         selectedKind = kind
@@ -66,7 +70,33 @@ internal fun HealthTracking(day: Long, records: Records, model: FitGoblinViewMod
                     IconButton(onClick = { open(entry.id, entry.kind) }, enabled = !saving) {
                         Icon(Icons.Rounded.Edit, contentDescription = "Edit ${entry.kind.label.lowercase()} entry")
                     }
+                    if (entry.kind == HealthKind.Food) TextButton(enabled = !saving, onClick = {
+                        foodTemplate = SavedFood(name = entry.note, calories = entry.amount, protein = entry.protein, carbs = entry.carbs, fat = entry.fat)
+                    }) { Text("Save") }
                 }
+            }
+            if (title == "Food") {
+                if (matching.isNotEmpty()) TextButton(enabled = !saving, onClick = {
+                    foodTemplate = savedMealFrom(matching)
+                }) { Text("Save this day's foods as a meal") }
+                if (records.savedFoods.isNotEmpty()) {
+                    Caption("Saved foods and meals")
+                    records.savedFoods.forEach { food ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text("${food.name} · ${formatStat(food.calories, "kcal")}", Modifier.weight(1f))
+                            TextButton(enabled = !saving, onClick = {
+                                model.saveHealth(HealthEntry(day = day, recordedAt = System.currentTimeMillis(), kind = HealthKind.Food,
+                                    amount = food.calories, note = food.name, protein = food.protein, carbs = food.carbs, fat = food.fat)) {
+                                    foodMessage = if (it) "Added ${food.name}." else "Couldn’t add ${food.name}. Try again."
+                                }
+                            }) { Text("Add") }
+                            IconButton(enabled = !saving, onClick = { removeTemplate = food }) {
+                                Icon(Icons.Rounded.Delete, "Delete saved ${food.name}")
+                            }
+                        }
+                    }
+                }
+                foodMessage?.let { Caption(it) }
             }
             if (kinds.size == 1) {
                 TextButton(onClick = { open(0, kinds.first()) }, enabled = !saving) {
@@ -88,11 +118,47 @@ internal fun HealthTracking(day: Long, records: Records, model: FitGoblinViewMod
             }
         }
     }
+    foodTemplate?.let { template ->
+        var templateName by remember(template) { mutableStateOf(template.name) }
+        var templateError by remember(template) { mutableStateOf<String?>(null) }
+        AlertDialog(onDismissRequest = { if (!saving) foodTemplate = null },
+            title = { Text("Save food or meal") },
+            text = { Column {
+                OutlinedTextField(templateName, { if (it.length <= 100) templateName = it }, label = { Text("Name") }, singleLine = true)
+                Caption("${formatStat(template.calories, "kcal")} per saved entry. Missing macros stay unknown.")
+                templateError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            } },
+            confirmButton = { TextButton(enabled = !saving, onClick = {
+                if (templateName.isBlank()) templateError = "Enter a name."
+                else model.saveFood(template.copy(name = templateName.trim())) {
+                    if (it) { foodTemplate = null; foodMessage = "Saved for next time." } else templateError = "Couldn’t save. Try again."
+                }
+            }) { Text("Save") } },
+            dismissButton = { TextButton(enabled = !saving, onClick = { foodTemplate = null }) { Text("Cancel") } })
+    }
+    removeTemplate?.let { food ->
+        AlertDialog(onDismissRequest = { if (!saving) removeTemplate = null }, title = { Text("Remove saved ${food.name}?") },
+            text = { Text("Your logged entries will stay in your history.") },
+            confirmButton = { TextButton(enabled = !saving, onClick = {
+                model.deleteFood(food) { if (it) { removeTemplate = null; foodMessage = "Removed saved food." } else foodMessage = "Couldn’t remove it. Try again." }
+            }) { Text("Remove") } },
+            dismissButton = { TextButton(enabled = !saving, onClick = { removeTemplate = null }) { Text("Cancel") } })
+    }
     val id = editing ?: return
     if (openedAt != revision) return
     val existing = today.firstOrNull { it.id == id }
     if (id != 0L && existing == null) return
     HealthEditor(day, existing, selectedKind, model, saving) { editing = null }
+}
+
+internal fun savedMealFrom(entries: List<HealthEntry>): SavedFood {
+    val food = entries.filter { it.kind == HealthKind.Food }
+    require(food.isNotEmpty())
+    fun totalIfComplete(select: (HealthEntry) -> Double?): Double? = food.mapNotNull(select).let { values ->
+        if (values.size == food.size) values.sum() else null
+    }
+    return SavedFood(name = "", calories = food.sumOf { it.amount },
+        protein = totalIfComplete { it.protein }, carbs = totalIfComplete { it.carbs }, fat = totalIfComplete { it.fat })
 }
 
 @Composable

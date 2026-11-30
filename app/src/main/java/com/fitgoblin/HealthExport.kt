@@ -44,7 +44,7 @@ internal fun exportHealthCsv(records: Records, start: LocalDate, end: LocalDate,
             if (it.minutes > 0) row(it.day, "training", it.kind.label, it.minutes.toString(), "min", it.notes, recordedAt = it.recordedAt)
             it.distanceKm?.let { km -> row(it.day, "training distance", it.kind.label, km.toString(), "km", it.notes, recordedAt = it.recordedAt) }
             cyclingCalories(it, records.profile, records.weights)?.let { kcal ->
-                row(it.day, "training estimate", it.kind.label, kcal.toString(), "kcal", "Estimated total energy including rest; MET-based${if (it.minutes == 0) "; assumes 25.5 km/h without stops" else ""}", recordedAt = it.recordedAt)
+                row(it.day, "training estimate", it.kind.label, kcal.toString(), "kcal", "Estimated total energy including rest; MET-based${if (it.minutes == 0) "; assumes ${cyclingSpeed(it)} km/h average" else ""}", recordedAt = it.recordedAt)
             }
         }
     }
@@ -65,6 +65,8 @@ internal fun exportHealthCsv(records: Records, start: LocalDate, end: LocalDate,
         detail("age", profile.ageYears, "years")
         detail("estimate sex", profile.estimateSex)
         detail("activity level", profile.activityLevel)
+        detail("usual e-bike speed", profile.cyclingSpeedKmh, "km/h")
+        detail("default bike type", profile.defaultBikeKind)
         detail("target weight", profile.goalKg, "kg")
         detail("calorie target override", profile.calorieTargetKcal, "kcal")
         detail("water target override", profile.waterTargetMl, "mL")

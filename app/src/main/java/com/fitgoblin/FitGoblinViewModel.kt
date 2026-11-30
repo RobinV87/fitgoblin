@@ -16,6 +16,7 @@ internal data class Records(
     val water: List<WaterEntry>,
     val activities: List<ActivityEntry>,
     val health: List<HealthEntry>,
+    val savedFoods: List<SavedFood> = emptyList(),
 )
 
 internal class FitGoblinViewModel(
@@ -27,9 +28,9 @@ internal class FitGoblinViewModel(
     private val readKey = MutableStateFlow(0)
     @OptIn(ExperimentalCoroutinesApi::class)
     val records = readKey.flatMapLatest {
-        combine(dao.profile(), dao.weights(), dao.water(), dao.activities(), dao.health()) { profile, weights, water, activities, health ->
-            Result.success(Records(profile, weights, water, activities, health))
-        }
+        combine(combine(dao.profile(), dao.weights(), dao.water(), dao.activities(), dao.health()) { profile, weights, water, activities, health ->
+            Records(profile, weights, water, activities, health)
+        }, dao.savedFoods()) { records, foods -> Result.success(records.copy(savedFoods = foods)) }
             .catch { emit(Result.failure(it)) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
@@ -56,6 +57,9 @@ internal class FitGoblinViewModel(
 
     fun deleteHealth(entry: HealthEntry, completed: (Boolean) -> Unit) =
         writeDaily(completed) { dao.deleteHealth(entry) }
+
+    fun saveFood(food: SavedFood, completed: (Boolean) -> Unit) = write(completed) { dao.saveFood(food) }
+    fun deleteFood(food: SavedFood, completed: (Boolean) -> Unit) = write(completed) { dao.deleteFood(food) }
 
     private fun writeDaily(completed: (Boolean) -> Unit, action: suspend () -> Unit) =
         write({ success ->

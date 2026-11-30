@@ -78,7 +78,7 @@ internal fun DailyTracking(day: Long, records: Records, model: FitGoblinViewMode
         activities.forEach { entry ->
             val estimate = cyclingCalories(entry, records.profile, records.weights)
             val details = listOfNotNull(
-                if (!entry.kind.isCycling()) null else if (estimate != null) "~$estimate kcal estimated total${if (entry.minutes == 0) " · assumes 25.5 km/h, excluding stops" else ""}" else if (entry.kind == ActivityKind.Cycling) "Edit to select bike type for an estimate" else if (records.profile?.trackWeight != true) "Enable weight tracking for an estimate" else if (entry.minutes == 0 && entry.kind != ActivityKind.ElectricCyclingHigh) "Add duration for a calorie estimate" else "Log your weight on or before this day for an estimate",
+                if (!entry.kind.isCycling()) null else if (estimate != null) "~$estimate kcal estimated total${if (entry.minutes == 0) " · assumes ${formatStat(cyclingSpeed(entry)!!, "km/h")} average" else ""}" else if (entry.kind == ActivityKind.Cycling) "Edit to select bike type for an estimate" else if (records.profile?.trackWeight != true) "Enable weight tracking for an estimate" else if (entry.minutes == 0 && cyclingSpeed(entry) == null) "Add duration or average speed for a calorie estimate" else "Log your weight on or before this day for an estimate",
                 entry.notes.takeIf { it.isNotBlank() },
             ).joinToString(" · ")
             val distance = entry.distanceKm?.let { formatStat(if (records.profile?.imperial == true) it / 1.609344 else it, if (records.profile?.imperial == true) "mi" else "km") }
@@ -96,8 +96,8 @@ internal fun DailyTracking(day: Long, records: Records, model: FitGoblinViewMode
     if (entryId != 0L && waterEntry == null && activityEntry == null) return
 
     DailyEntryEditor(
-        type, waterEntry, activityEntry, saving, records.profile?.imperial == true, dismiss = { editor = null },
-        save = { amount, kind, distance, notes, done ->
+        type, waterEntry, activityEntry, saving, records.profile, dismiss = { editor = null },
+        save = { amount, kind, distance, speed, notes, done ->
             val now = System.currentTimeMillis()
             when (type) {
                 EntryType.Water -> model.saveWater(
@@ -106,7 +106,7 @@ internal fun DailyTracking(day: Long, records: Records, model: FitGoblinViewMode
                 )
                 EntryType.Activity -> model.saveActivity(
                     (activityEntry ?: ActivityEntry(day = day, recordedAt = now, kind = kind, minutes = amount))
-                        .copy(kind = kind, minutes = amount, distanceKm = distance, notes = notes),
+                        .copy(kind = kind, minutes = amount, distanceKm = distance, speedKmh = speed, notes = notes),
                     done,
                 )
             }
@@ -135,19 +135,22 @@ private fun DailyEntryEditor(
     water: WaterEntry?,
     activity: ActivityEntry?,
     saving: Boolean,
-    imperial: Boolean,
+    profile: UserProfile?,
     dismiss: () -> Unit,
-    save: (Int, ActivityKind, Double?, String, (Boolean) -> Unit) -> Unit,
+    save: (Int, ActivityKind, Double?, Double?, String, (Boolean) -> Unit) -> Unit,
     delete: ((Boolean) -> Unit) -> Unit,
 ) {
     val editing = water != null || activity != null
     val isWater = type == EntryType.Water
+    val imperial = profile?.imperial == true
     val name = if (isWater) "water entry" else "activity"
     var amount by rememberSaveable { mutableStateOf((water?.milliliters ?: activity?.minutes?.takeIf { it > 0 })?.toString().orEmpty()) }
     val existingDistance = activity?.distanceKm
     val originalDistance = existingDistance?.let { formatStat(if (imperial) it / 1.609344 else it, "", false) }.orEmpty()
     var distance by rememberSaveable { mutableStateOf(originalDistance) }
-    var kind by rememberSaveable { mutableStateOf(activity?.kind ?: ActivityKind.RegularCycling) }
+    var kind by rememberSaveable { mutableStateOf(activity?.kind ?: ActivityKind.entries.firstOrNull { it.name == profile?.defaultBikeKind && it != ActivityKind.Cycling && it.isCycling() } ?: ActivityKind.RegularCycling) }
+    val initialSpeed = activity?.speedKmh ?: if (activity == null && kind in listOf(ActivityKind.ElectricCyclingLight, ActivityKind.ElectricCyclingHigh)) profile?.cyclingSpeedKmh else null
+    var speed by rememberSaveable { mutableStateOf(initialSpeed?.let { formatStat(it, "", false) }.orEmpty()) }
     var notes by rememberSaveable { mutableStateOf(activity?.notes.orEmpty()) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
@@ -173,6 +176,9 @@ private fun DailyEntryEditor(
                             DropdownMenu(expanded, { expanded = false }) {
                                 ActivityKind.entries.filter { it != ActivityKind.Cycling }.forEach { choice ->
                                     DropdownMenuItem(text = { Text(choice.label) }, onClick = {
+                                        if (activity == null && choice in listOf(ActivityKind.ElectricCyclingLight, ActivityKind.ElectricCyclingHigh) && speed.isBlank()) {
+                                            speed = profile?.cyclingSpeedKmh?.let { formatStat(it, "", false) }.orEmpty()
+                                        }
                                         kind = choice
                                         expanded = false
                                     })
@@ -183,7 +189,10 @@ private fun DailyEntryEditor(
                             OutlinedTextField(distance, { distance = it }, enabled = !saving, singleLine = true,
                                 modifier = Modifier.fillMaxWidth(), label = { Text("Distance (${if (imperial) "mi" else "km"})") },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-                            Caption("Add distance or duration. High-assistance e-bike rides without duration use 25.5 km/h without stops for a rough calorie estimate. Other rides need duration for calories.")
+                            OutlinedTextField(speed, { speed = it }, enabled = !saving, singleLine = true,
+                                modifier = Modifier.fillMaxWidth(), label = { Text("Average speed (km/h) · optional") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                            Caption("Add distance or duration. If time is missing, the estimate uses your entered average speed. New high-assistance rides use your profile default (or 25.5 km/h) if blank. Stops, effort and terrain affect estimates.")
                         }
                     }
                     OutlinedTextField(
@@ -213,16 +222,20 @@ private fun DailyEntryEditor(
                     val value = amount.trim().toIntOrNull()
                     val max = if (isWater) Int.MAX_VALUE else 1440
                     val km = if (distance == originalDistance && existingDistance != null) existingDistance else healthNumber(distance)?.let { if (imperial) it * 1.609344 else it }
-                    if (!isWater && kind.isCycling() && distance.isNotBlank() && (km == null || !km.isFinite() || km <= 0 || km > 10000)) {
+                    val kmh = healthNumber(speed)
+                    val rideSpeed = if (!isWater && kind.isCycling()) kmh ?: if (activity == null && kind == ActivityKind.ElectricCyclingHigh) profile?.cyclingSpeedKmh ?: 25.5 else null else null
+                    if (!isWater && kind.isCycling() && speed.isNotBlank() && (kmh == null || kmh !in 1.0..100.0)) {
+                        error = "Enter a speed from 1 to 100 km/h, or leave it blank."
+                    } else if (!isWater && kind.isCycling() && distance.isNotBlank() && (km == null || !km.isFinite() || km <= 0 || km > 10000)) {
                         error = "Enter a valid positive distance."
                     } else if (!isWater && kind.isCycling() && amount.isBlank() && km != null) {
                         error = null
-                        save(0, kind, km, notes.trim(), complete)
+                        save(0, kind, km, rideSpeed, notes.trim(), complete)
                     } else if (value == null || value !in 1..max) {
                         error = if (isWater) "Enter a positive whole number in mL." else if (kind.isCycling() && amount.isBlank()) "Enter distance or duration." else "Enter a duration from 1 to 1440 minutes."
                     } else {
                         error = null
-                        save(value, kind, if (!isWater && kind.isCycling()) km else null, notes.trim(), complete)
+                        save(value, kind, if (!isWater && kind.isCycling()) km else null, rideSpeed, notes.trim(), complete)
                     }
                 }
             }) { Text(if (confirmDelete) "Delete" else "Save") }
