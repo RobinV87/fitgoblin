@@ -38,7 +38,7 @@ Personal health data stays local by default. Optional integrations must be expli
 ## License
 Not yet selected by the repository owner. No open-source license is implied.
 
-In **Habits**, enter calories and optional protein, carbs, and fat for a named food, sleep duration, steps, or a body measurement. Body measurements include waist, chest, hips, upper arm, thigh, and body fat. Use **Progress** to choose a range, metric group, and metric, compare with the preceding period, tap a chart for a period value, or open **Show daily details** for individual days. Macro totals represent the values entered, and long chart ranges group days into periods.
+In **Habits**, enter calories and optional protein, carbs, and fat for a named food, sleep duration, steps, or a body measurement. Body measurements include waist, chest, hips, upper arm, thigh, and body fat. Use **Progress → Daily overview** to browse the numbers logged each day. Tap a row for its detailed graph. Use **Metric detail** to choose a range, metric group, and metric, compare with the preceding period, tap a chart for a period value, or open **Show daily details** for individual days. Macro totals represent the values entered, and long chart ranges group days into periods.
 
 ## Private Android updates
 

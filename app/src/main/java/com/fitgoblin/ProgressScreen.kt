@@ -29,6 +29,7 @@ import kotlin.math.abs
 
 @Composable
 internal fun ProgressScreen(profile: UserProfile, records: Records, openLog: (StatMetric) -> Unit) = Screen {
+    var overview by rememberSaveable { mutableStateOf(true) }
     var range by rememberSaveable { mutableStateOf(StatRange.Month) }
     var selection by rememberSaveable { mutableStateOf(StatMetric.Weight) }
     val metric = if (!profile.trackWeight && selection == StatMetric.Weight) StatMetric.Water else selection
@@ -53,6 +54,17 @@ internal fun ProgressScreen(profile: UserProfile, records: Records, openLog: (St
         formatStat(shown, unit)
     }
     Heading(Icons.Rounded.BarChart, "Progress", large = true, tint = Ink)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(selected = overview, onClick = { overview = true }, label = { Text("Daily overview") })
+        FilterChip(selected = !overview, onClick = { overview = false }, label = { Text("Metric detail") })
+    }
+    if (overview) {
+        DailyOverview(profile, records) { selected, day ->
+            selection = selected
+            if (range.start(today)?.let { day < it } == true) range = StatRange.All
+            overview = false
+        }
+    } else {
     StatPicker(range, StatRange.entries, { it.label }, { range = it }, Modifier.fillMaxWidth())
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         groups.forEach { (name, metrics) ->
@@ -171,6 +183,7 @@ internal fun ProgressScreen(profile: UserProfile, records: Records, openLog: (St
         }
     }
     if (days.isNotEmpty()) key(metric, range) { DailyStatHistory(days, display) }
+    }
 }
 
 @Composable

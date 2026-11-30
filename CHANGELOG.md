@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a daily progress overview with numbers and seven-day trends for each tracked metric.
+
 - Organized food, sleep, steps, and body measurements into separate logging sections.
 - Grouped progress metrics and added an overview and comparisons with the previous period.
 - Moved step logging and history into Training.
