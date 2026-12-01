@@ -48,3 +48,9 @@
 - Original visual reference must be added separately if not present at docs/design-reference.png.
 
 Record future changes under Unreleased and create dated versions only after verified releases.
+
+## Android 17 compatibility (unreleased)
+
+- Prepare Android API 37 and the supported Android build toolchain; device verification is pending.
+
+- Update Room libraries together for Kotlin 2.2/KSP 2 compatibility; existing database upgrade must be verified on device.
