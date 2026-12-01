@@ -27,7 +27,7 @@ jobs:
       - name: Configure update signing
         id: signing
         env:
-          UPDATE_KEY: ${{ secrets.FITGOBLIN_ANDROID_KEYSTORE_BASE64 }}
+          UPDATE_KEY: ${{ github.event_name != 'pull_request' && secrets.FITGOBLIN_ANDROID_KEYSTORE_BASE64 || '' }}
           REQUIRE_KEY: ${{ inputs.require_stable_signing }}
         run: |
           if [[ -z "$UPDATE_KEY" ]]; then

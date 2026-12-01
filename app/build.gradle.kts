@@ -10,12 +10,11 @@ val updateKey = providers.environmentVariable("FITGOBLIN_UPDATE_KEYSTORE")
 
 android {
     namespace = "com.fitgoblin"
-    compileSdk = 35
-    buildToolsVersion = "35.0.0"
+    compileSdk = 37
     defaultConfig {
         applicationId = "com.fitgoblin"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 37
         versionCode = buildNumber.get()
         versionName = "1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

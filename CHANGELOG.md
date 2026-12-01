@@ -48,3 +48,7 @@
 - Original visual reference must be added separately if not present at docs/design-reference.png.
 
 Record future changes under Unreleased and create dated versions only after verified releases.
+
+## Android 17 compatibility (unreleased)
+
+- Prepare Android API 37 and the supported Android build toolchain; device verification is pending.
