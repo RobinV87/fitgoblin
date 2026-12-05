@@ -22,6 +22,7 @@ internal fun BackupScreen(model: FitGoblinViewModel, hasProfile: Boolean, onBack
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val saving by model.saving.collectAsStateWithLifecycle()
+    val hasRecovery by model.hasRecovery.collectAsStateWithLifecycle()
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var preview by remember { mutableStateOf<Records?>(null) }
@@ -74,17 +75,30 @@ internal fun BackupScreen(model: FitGoblinViewModel, hasProfile: Boolean, onBack
                 runCatching { select.launch(arrayOf("application/json", "text/plain", "application/octet-stream", "application/zip")) }
                     .onFailure { message = "Couldn’t open the file picker." }
             }) { Text("Choose backup to restore") }
+            if (hasRecovery) {
+                Caption("A private recovery snapshot is available. Restoring it also saves your current records first.")
+                OutlinedButton(enabled = !busy && !saving, modifier = Modifier.fillMaxWidth(), onClick = {
+                    busy = true
+                    message = null
+                    scope.launch {
+                        try { preview = model.recoveryPreview() }
+                        catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                        catch (_: Exception) { message = "Recovery snapshot could not be read. No records changed." }
+                        finally { busy = false }
+                    }
+                }) { Text("Restore previous records") }
+            }
             if (busy || saving) Caption("Working…")
             message?.let { Caption(it, Ink) }
         }
     }
     preview?.let { backup ->
         AlertDialog(onDismissRequest = { if (!saving) preview = null }, title = { Text("Replace current data?") },
-            text = { Text("This backup contains ${backup.weights.size} weigh-ins, ${backup.water.size} water entries, ${backup.activities.size} activities, ${backup.health.size} health entries and ${backup.savedFoods.size} saved foods or meals. Restoring replaces the current profile and all local records. Save a current backup first if you want to keep them.") },
+            text = { Text("This backup contains ${backup.weights.size} weigh-ins, ${backup.water.size} water entries, ${backup.activities.size} activities, ${backup.health.size} health entries and ${backup.savedFoods.size} saved foods or meals. Restoring replaces the current profile and all local records. If you have a profile, FitGoblin saves a private recovery snapshot before replacing your records. Keep an external backup too.") },
             confirmButton = { TextButton(enabled = !saving, onClick = {
                 model.restoreBackup(backup) { ok ->
                     preview = null
-                    if (ok) onRestored() else message = "Restore failed; your existing records were not changed."
+                    if (ok) onRestored() else message = "Restore failed. Your existing records were not changed; check available storage and try again."
                 }
             }) { Text("Replace and restore") } },
             dismissButton = { TextButton(enabled = !saving, onClick = { preview = null }) { Text("Cancel") } })

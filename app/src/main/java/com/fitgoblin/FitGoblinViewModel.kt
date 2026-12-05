@@ -9,6 +9,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 internal data class Records(
     val profile: UserProfile?,
@@ -25,6 +27,10 @@ internal class FitGoblinViewModel(
 ) : AndroidViewModel(application) {
     private val database = Room.databaseBuilder(application, FitGoblinDatabase::class.java, "fitgoblin.db").build()
     private val dao = database.records()
+    private val recovery = RecoverySnapshot(application.noBackupFilesDir)
+    private val _hasRecovery = MutableStateFlow(recovery.exists())
+    val hasRecovery = _hasRecovery.asStateFlow()
+    suspend fun recoveryPreview(): Records = withContext(Dispatchers.IO) { recovery.read() }
     private val readKey = MutableStateFlow(0)
     @OptIn(ExperimentalCoroutinesApi::class)
     val records = readKey.flatMapLatest {
@@ -71,7 +77,16 @@ internal class FitGoblinViewModel(
             state["restoreRevision"] = restoreRevision.value + 1
         }
         completed(success)
-    }) { dao.replaceFromBackup(records) }
+    }) {
+        val current = dao.backupSnapshot()
+        if (current.profile != null) {
+            withContext(Dispatchers.IO) { recovery.save(current) }
+            _hasRecovery.value = true
+        } else {
+            check(current.weights.isEmpty() && current.water.isEmpty() && current.activities.isEmpty() && current.health.isEmpty() && current.savedFoods.isEmpty()) { "Cannot snapshot records without profile" }
+        }
+        dao.replaceFromBackup(records)
+    }
 
     private fun writeDaily(completed: (Boolean) -> Unit, action: suspend () -> Unit) =
         write({ success ->
