@@ -34,10 +34,12 @@ internal class FitGoblinViewModel(
     private val readKey = MutableStateFlow(0)
     @OptIn(ExperimentalCoroutinesApi::class)
     val records = readKey.flatMapLatest {
-        combine(combine(dao.profile(), dao.weights(), dao.water(), dao.activities(), dao.health()) { profile, weights, water, activities, health ->
+        flow {
+            withContext(Dispatchers.IO) { verifyDatabaseIntegrity(database) }
+            emitAll(combine(combine(dao.profile(), dao.weights(), dao.water(), dao.activities(), dao.health()) { profile, weights, water, activities, health ->
             Records(profile, weights, water, activities, health)
-        }, dao.savedFoods()) { records, foods -> Result.success(records.copy(savedFoods = foods)) }
-            .catch { emit(Result.failure(it)) }
+        }, dao.savedFoods()) { records, foods -> Result.success(records.copy(savedFoods = foods)) })
+        }.catch { emit(Result.failure(it)) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     private val _saving = MutableStateFlow(false)
