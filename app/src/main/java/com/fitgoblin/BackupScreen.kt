@@ -1,6 +1,5 @@
 package com.fitgoblin
 
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -16,25 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
-import java.nio.ByteBuffer
-import java.nio.charset.CodingErrorAction
 import java.time.LocalDate
-
-private fun readBackupBytes(uri: Uri, context: android.content.Context): ByteArray {
-    val input = context.contentResolver.openInputStream(uri) ?: error("Cannot open file")
-    return input.use { stream ->
-        val result = ByteArrayOutputStream()
-        val buffer = ByteArray(8192)
-        while (true) {
-            val n = stream.read(buffer)
-            if (n < 0) break
-            require(result.size() + n <= MAX_BACKUP_BYTES)
-            result.write(buffer, 0, n)
-        }
-        result.toByteArray()
-    }
-}
 
 @Composable
 internal fun BackupScreen(model: FitGoblinViewModel, hasProfile: Boolean, onBack: () -> Unit, onRestored: () -> Unit) {
@@ -44,7 +25,7 @@ internal fun BackupScreen(model: FitGoblinViewModel, hasProfile: Boolean, onBack
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var preview by remember { mutableStateOf<Records?>(null) }
-    val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+    val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(backupMimeType())) { uri ->
         if (uri != null) {
             busy = true
             message = null
@@ -54,8 +35,7 @@ internal fun BackupScreen(model: FitGoblinViewModel, hasProfile: Boolean, onBack
                     withContext(Dispatchers.IO) {
                         val contents = encodeBackup(snapshot)
                         decodeBackup(contents) // Refuse to save a backup this version cannot restore.
-                        val output = context.contentResolver.openOutputStream(uri, "wt") ?: error("Cannot open file")
-                        output.bufferedWriter(Charsets.UTF_8).use { it.write(contents) }
+                        writeBackupDocument(context, uri, contents)
                     }
                 }
                 busy = false
@@ -70,10 +50,7 @@ internal fun BackupScreen(model: FitGoblinViewModel, hasProfile: Boolean, onBack
             scope.launch {
                 val result = withContext(Dispatchers.IO) {
                     runCatching {
-                        val bytes = readBackupBytes(uri, context)
-                        val text = Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
-                            .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString()
-                        decodeBackup(text)
+                        decodeBackup(readBackupDocument(context, uri))
                     }
                 }
                 busy = false
@@ -89,12 +66,12 @@ internal fun BackupScreen(model: FitGoblinViewModel, hasProfile: Boolean, onBack
             Caption("A backup can be restored on a new phone. The CSV export is for analysis and cannot be restored.")
             if (hasProfile) Button(enabled = !busy && !saving, modifier = Modifier.fillMaxWidth(), onClick = {
                 message = null
-                runCatching { create.launch("FitGoblin-backup-${LocalDate.now()}.json") }
+                runCatching { create.launch("FitGoblin-backup-${LocalDate.now()}.${backupExtension()}") }
                     .onFailure { message = "Couldn’t open the file picker." }
             }) { Text("Save backup") }
             OutlinedButton(enabled = !busy && !saving, modifier = Modifier.fillMaxWidth(), onClick = {
                 message = null
-                runCatching { select.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
+                runCatching { select.launch(arrayOf("application/json", "text/plain", "application/octet-stream", "application/zip")) }
                     .onFailure { message = "Couldn’t open the file picker." }
             }) { Text("Choose backup to restore") }
             if (busy || saving) Caption("Working…")
