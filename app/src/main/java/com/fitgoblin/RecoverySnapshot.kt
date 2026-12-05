@@ -5,7 +5,11 @@ import java.io.File
 
 internal class RecoverySnapshot(directory: File) {
     private val file = AtomicFile(File(directory, "pre-restore.json"))
-    fun exists(): Boolean = file.exists()
+    fun exists(): Boolean = try {
+        file.openRead().use { true }
+    } catch (_: java.io.FileNotFoundException) {
+        false
+    }
     fun save(records: Records) {
         val bytes = encodeBackup(records).toByteArray(Charsets.UTF_8)
         decodeBackup(decodeBackupUtf8(bytes))
