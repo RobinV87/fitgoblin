@@ -56,3 +56,7 @@ dependencies {
 if (providers.gradleProperty("goblinEnginePilot").orNull == "true") {
     android.sourceSets.getByName("test").java.srcDir("src/enginePilotTest/kotlin")
 }
+
+android.sourceSets.getByName("main").java.srcDir(
+    if (providers.gradleProperty("goblinEnginePilot").orNull == "true") "src/engineRuntime/java" else "src/legacyRuntime/java"
+)
