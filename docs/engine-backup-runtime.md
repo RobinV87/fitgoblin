@@ -1,0 +1,5 @@
+# FitGoblin backup runtime pilot
+
+With -PgoblinEnginePilot=true, the backup screen exports a GoblinEngine ZIP with a single data/records.json payload. The engine verifies application ID, archive schema, entry paths, sizes and checksums before FitGoblin validates its domain records. Existing JSON backups remain importable. Ordinary public builds continue exporting and importing JSON; they cannot import the new ZIP format. Keep JSON backups until the engine runtime is approved for distribution. Backups are not encrypted.
+
+Restore remains a Room transaction after user confirmation. No database schema or signing changes. This pilot does not yet provide automatic pre-restore snapshots, crash recovery beyond Room transactions, or engine-managed migrations. Run authenticated pilot and device migration tests before releasing.
