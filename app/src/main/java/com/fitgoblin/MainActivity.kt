@@ -67,6 +67,7 @@ private fun FitGoblin(model: FitGoblinViewModel = viewModel()) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text("Couldn’t open your local records.")
+                Text("FitGoblin will not reset your database automatically. Check available storage and try again. If the problem persists, keep the app installed and contact support before clearing app data.", textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 12.dp))
                 TextButton(onClick = model::retry) { Text("Try again") }
             }
             records.profile == null && onboardingBackup -> BackupScreen(model, false, { onboardingBackup = false }, { onboardingBackup = false })
