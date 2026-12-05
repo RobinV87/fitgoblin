@@ -20,6 +20,26 @@ class DatabaseTest {
         FitGoblinDatabase::class.java,
     )
 
+    @Test fun everyHistoricalSchemaPreservesProfileAndWeight(): Unit = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        for (version in 1..5) {
+            val file = "migration-${UUID.randomUUID()}.db"
+            try {
+                migrations.createDatabase(file, version).use { old ->
+                    old.execSQL("INSERT INTO UserProfile (id, name, imperial, trackWeight) VALUES (1, 'Migration', 0, 1)")
+                    old.execSQL("INSERT INTO WeightEntry (id, kg, recordedAt, day, zoneId, notes) VALUES (1, 84, 100, 1, 'UTC', 'preserve')")
+                }
+                val db = Room.databaseBuilder(context, FitGoblinDatabase::class.java, file).build()
+                try {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { verifyDatabaseIntegrity(db) }
+                    assertEquals("Migration", db.records().profile().first()?.name)
+                    assertEquals("preserve", db.records().weights().first().single().notes)
+                    assertEquals(84.0, db.records().weights().first().single().kg, 0.0001)
+                } finally { db.close() }
+            } finally { context.deleteDatabase(file) }
+        }
+    }
+
     @Test fun restoreFailureRollsBackAllRecords(): Unit = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val db = Room.inMemoryDatabaseBuilder(context, FitGoblinDatabase::class.java).build()
